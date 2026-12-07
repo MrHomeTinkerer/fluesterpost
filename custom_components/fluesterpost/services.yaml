@@ -1,0 +1,70 @@
+send_message:
+  fields:
+    to:
+      required: true
+      example: "491711234567"
+      selector:
+        text:
+          type: tel
+    message:
+      required: true
+      example: "Die Waschmaschine ist fertig."
+      selector:
+        text:
+          multiline: true
+
+send_group_message:
+  fields:
+    group_id:
+      required: true
+      example: "120363012345678901@g.us"
+      selector:
+        text:
+    message:
+      required: true
+      example: "Abendessen ist fertig!"
+      selector:
+        text:
+          multiline: true
+
+send_media:
+  fields:
+    to:
+      example: "491711234567"
+      selector:
+        text:
+          type: tel
+    group_id:
+      example: "120363012345678901@g.us"
+      selector:
+        text:
+    url:
+      example: "https://example.com/bild.jpg"
+      selector:
+        text:
+          type: url
+    file:
+      example: "/config/www/snapshot.jpg"
+      selector:
+        text:
+    caption:
+      example: "Jemand steht vor der Tür"
+      selector:
+        text:
+    filename:
+      example: "rechnung.pdf"
+      selector:
+        text:
+
+react:
+  fields:
+    message_id:
+      required: true
+      example: "{{ trigger.event.data.message_id }}"
+      selector:
+        text:
+    emoji:
+      default: "👍"
+      example: "👍"
+      selector:
+        text:

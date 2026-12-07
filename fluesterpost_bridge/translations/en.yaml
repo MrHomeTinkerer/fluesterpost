@@ -1,0 +1,16 @@
+configuration:
+  api_key:
+    name: "API key"
+    description: >-
+      Key for accessing the bridge. Leave empty to generate a random key on first
+      start; it is shown in the log.
+  webhook_url:
+    name: "Webhook URL"
+    description: >-
+      Optional. Where incoming messages are sent. Usually the Flüsterpost
+      integration sets this URL itself.
+  log_level:
+    name: "Log level"
+    description: "How verbose the log is. Default: info"
+network:
+  8099/tcp: "REST API (only needed for testing from outside)"

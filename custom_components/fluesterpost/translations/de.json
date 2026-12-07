@@ -1,0 +1,251 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Flüsterpost-Bridge verbinden",
+        "description": "Verbindet Home Assistant mit dem Add-on Flüsterpost Bridge. Der Webhook für eingehende Nachrichten wird automatisch eingerichtet.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "api_key": "API-Schlüssel"
+        },
+        "data_description": {
+          "host": "Hostname des Add-ons Flüsterpost Bridge. Normalerweise local-fluesterpost-bridge.",
+          "port": "Port der REST-API der Bridge. Normalerweise 8099.",
+          "api_key": "Steht auf der Seite „Flüsterpost“ in der Seitenleiste und im Protokoll des Add-ons."
+        }
+      },
+      "reconfigure": {
+        "title": "Verbindung zur Bridge ändern",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "api_key": "API-Schlüssel"
+        },
+        "data_description": {
+          "host": "Hostname des Add-ons Flüsterpost Bridge. Normalerweise local-fluesterpost-bridge.",
+          "port": "Port der REST-API der Bridge. Normalerweise 8099.",
+          "api_key": "Steht auf der Seite „Flüsterpost“ in der Seitenleiste und im Protokoll des Add-ons."
+        }
+      },
+      "reauth_confirm": {
+        "title": "API-Schlüssel ungültig",
+        "description": "Die Bridge lehnt den API-Schlüssel ab. Bitte den aktuellen Schlüssel von der Seite „Flüsterpost“ eintragen.",
+        "data": {
+          "api_key": "API-Schlüssel"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Bridge nicht erreichbar. Läuft das Add-on?",
+      "invalid_auth": "Ungültiger API-Schlüssel",
+      "unknown": "Unerwarteter Fehler"
+    },
+    "abort": {
+      "already_configured": "Bereits eingerichtet",
+      "single_instance_allowed": "Es ist nur eine Flüsterpost-Verbindung möglich.",
+      "reconfigure_successful": "Verbindung aktualisiert",
+      "reauth_successful": "API-Schlüssel aktualisiert"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Erlaubte Absender",
+        "description": "Nur Nachrichten von diesen Absendern lösen das Ereignis `fluesterpost_message_received` aus. Erlaubt sind Telefonnummern im internationalen Format (z. B. 49171…), Gruppen-IDs (…@g.us, dann darf jedes Mitglied der Gruppe) oder LIDs (…@lid). Eine leere Liste blockiert alle eingehenden Nachrichten.\n\nWebhook-URL, die die Bridge verwendet: `{webhook_url}`",
+        "data": {
+          "allowed_senders": "Erlaubte Absender"
+        }
+      }
+    },
+    "error": {
+      "invalid_sender": "Ungültiger Eintrag: {invalid}"
+    }
+  },
+  "config_subentries": {
+    "recipient": {
+      "entry_type": "Empfänger",
+      "initiate_flow": {
+        "user": "Empfänger hinzufügen"
+      },
+      "step": {
+        "user": {
+          "title": "Empfänger hinzufügen",
+          "description": "Jeder Empfänger bekommt eine eigene Benachrichtigungs-Entität.",
+          "menu_options": {
+            "number": "Telefonnummer",
+            "group": "Gruppe"
+          }
+        },
+        "number": {
+          "title": "Empfänger: Telefonnummer",
+          "data": {
+            "name": "Name",
+            "target": "Telefonnummer"
+          },
+          "data_description": {
+            "name": "z. B. Ich, Familie",
+            "target": "Internationales Format, z. B. 49171…"
+          }
+        },
+        "group": {
+          "title": "Empfänger: Gruppe",
+          "description": "Gruppe auswählen. Ist die Liste leer, ist die Bridge nicht verbunden; dann kann die Gruppen-ID von der Seite „Flüsterpost“ eingetragen werden.",
+          "data": {
+            "target": "Gruppe",
+            "name": "Name (optional)"
+          },
+          "data_description": {
+            "name": "Standard: Name der Gruppe"
+          }
+        }
+      },
+      "error": {
+        "invalid_number": "Ungültige Telefonnummer",
+        "invalid_group": "Ungültige Gruppen-ID"
+      },
+      "abort": {
+        "already_configured": "Diesen Empfänger gibt es schon"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "starting": "Startet",
+          "connecting": "Verbindet",
+          "qr": "Wartet auf QR-Scan",
+          "connected": "Verbunden",
+          "disconnected": "Getrennt",
+          "logged_out": "Abgemeldet"
+        }
+      }
+    },
+    "binary_sensor": {
+      "connected": {
+        "name": "WhatsApp verbunden"
+      }
+    }
+  },
+  "services": {
+    "send_message": {
+      "name": "Nachricht senden",
+      "description": "Sendet eine WhatsApp-Nachricht an eine Telefonnummer.",
+      "fields": {
+        "to": {
+          "name": "An",
+          "description": "Telefonnummer im internationalen Format."
+        },
+        "message": {
+          "name": "Nachricht",
+          "description": "Text der Nachricht."
+        }
+      }
+    },
+    "send_group_message": {
+      "name": "Gruppen-Nachricht senden",
+      "description": "Sendet eine WhatsApp-Nachricht an eine Gruppe.",
+      "fields": {
+        "group_id": {
+          "name": "Gruppen-ID",
+          "description": "Steht auf der Seite „Flüsterpost“ in der Seitenleiste."
+        },
+        "message": {
+          "name": "Nachricht",
+          "description": "Text der Nachricht."
+        }
+      }
+    },
+    "send_media": {
+      "name": "Bild/Datei senden",
+      "description": "Sendet ein Bild, Video, Audio oder eine Datei an eine Nummer oder Gruppe.",
+      "fields": {
+        "to": {
+          "name": "An",
+          "description": "Telefonnummer (oder Gruppen-ID verwenden)."
+        },
+        "group_id": {
+          "name": "Gruppen-ID",
+          "description": "Gruppe (statt Telefonnummer)."
+        },
+        "url": {
+          "name": "URL",
+          "description": "Adresse der Datei (oder „Datei“ verwenden)."
+        },
+        "file": {
+          "name": "Datei",
+          "description": "Lokaler Pfad, z. B. /config/www/snapshot.jpg. Muss in allowlist_external_dirs freigegeben sein."
+        },
+        "caption": {
+          "name": "Bildunterschrift",
+          "description": "Text unter dem Bild."
+        },
+        "filename": {
+          "name": "Dateiname",
+          "description": "Wird bei Dokumenten angezeigt."
+        }
+      }
+    },
+    "react": {
+      "name": "Auf Nachricht reagieren",
+      "description": "Reagiert mit einem Emoji auf eine WhatsApp-Nachricht (z. B. 👍 als Bestätigung).",
+      "fields": {
+        "message_id": {
+          "name": "Nachrichten-ID",
+          "description": "ID der Nachricht, z. B. {{ trigger.event.data.message_id }}. Geht für die letzten 500 Nachrichten seit dem Start der Bridge."
+        },
+        "emoji": {
+          "name": "Emoji",
+          "description": "Standard 👍. Leer entfernt die Reaktion."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Flüsterpost ist nicht eingerichtet oder nicht geladen."
+    },
+    "not_connected": {
+      "message": "WhatsApp ist nicht verbunden. Bitte den QR-Code auf der Seite „Flüsterpost“ scannen."
+    },
+    "send_failed": {
+      "message": "Senden fehlgeschlagen: {error}"
+    },
+    "invalid_request": {
+      "message": "Ungültige Anfrage: {error}"
+    },
+    "missing_recipient": {
+      "message": "Bitte eine Telefonnummer oder eine Gruppen-ID angeben."
+    },
+    "missing_source": {
+      "message": "Bitte eine URL oder eine Datei angeben."
+    },
+    "file_not_allowed": {
+      "message": "Zugriff auf {file} ist nicht erlaubt. Den Ordner unter allowlist_external_dirs freigeben."
+    },
+    "file_read_failed": {
+      "message": "{file} kann nicht gelesen werden: {error}"
+    },
+    "invalid_auth": {
+      "message": "Ungültiger API-Schlüssel für die Bridge."
+    },
+    "cannot_connect": {
+      "message": "Bridge nicht erreichbar: {error}"
+    },
+    "update_failed": {
+      "message": "Status der Bridge konnte nicht gelesen werden: {error}"
+    }
+  },
+  "issues": {
+    "relink_required": {
+      "title": "Flüsterpost: WhatsApp neu koppeln",
+      "description": "WhatsApp ist seit mehreren Minuten abgemeldet (z. B. weil das Handy mit dieser Nummer etwa 14 Tage offline war oder das Gerät in WhatsApp entfernt wurde). Es können keine Nachrichten gesendet oder empfangen werden.\n\nÖffne in der Seitenleiste **Flüsterpost** und scanne den QR-Code mit WhatsApp (Einstellungen → Verknüpfte Geräte → Gerät hinzufügen). Diese Meldung verschwindet automatisch, sobald die Verbindung wieder steht."
+    },
+    "bridge_unreachable": {
+      "title": "Flüsterpost: Bridge nicht erreichbar",
+      "description": "Home Assistant erreicht das Add-on Flüsterpost Bridge seit mehreren Minuten nicht. Prüfe unter **Einstellungen → Add-ons → Flüsterpost Bridge**, ob das Add-on läuft, und sieh dir das Protokoll an. Diese Meldung verschwindet automatisch, sobald die Bridge wieder erreichbar ist."
+    }
+  }
+}

@@ -1,0 +1,29 @@
+alias: "Assist: Temperatur im Raum"
+description: "Beantwortet „Wie warm ist es im …?“ mit den Temperatursensoren des Bereichs (auch per WhatsApp)."
+mode: parallel
+triggers:
+  - trigger: conversation
+    command:
+      - "Wie warm ist es (im|in der|in|auf der) {bereich}"
+      - "Wie (ist|hoch ist) die Temperatur (im|in der|in|auf der) {bereich}"
+      - "Wie kalt ist es (im|in der|in|auf der) {bereich}"
+actions:
+  - variables:
+      bereich_name: "{{ trigger.slots.bereich }}"
+      bereich_id: "{{ area_id(bereich_name) }}"
+      werte: >-
+        {{ area_entities(bereich_id)
+           | select('match', 'sensor\.')
+           | select('is_state_attr', 'device_class', 'temperature')
+           | select('has_value')
+           | map('states') | map('float') | list
+           if bereich_id else [] }}
+  - set_conversation_response: >-
+      {% if not bereich_id %}
+        Den Bereich {{ bereich_name }} kenne ich nicht.
+      {% elif werte | count == 0 %}
+        Im Bereich {{ area_name(bereich_id) }} habe ich keinen Temperatursensor gefunden.
+      {% else %}
+        Im Bereich {{ area_name(bereich_id) }} sind es
+        {{ (werte | sum / werte | count) | round(1) | string | replace('.', ',') }} Grad.
+      {% endif %}

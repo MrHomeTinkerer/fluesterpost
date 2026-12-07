@@ -1,0 +1,27 @@
+{
+  "name": "fluesterpost-bridge",
+  "version": "0.5.0",
+  "description": "Flüsterpost-Bridge: WhatsApp (Baileys) als lokale REST-API für Home Assistant",
+  "type": "module",
+  "main": "src/index.js",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test test/*.test.js",
+    "lint": "eslint src test eslint.config.js"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^7.1.1",
+    "express": "^5.3.0",
+    "pino": "^10.4.0",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0"
+  }
+}

@@ -1,0 +1,328 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="custom_components/fluesterpost/brand/dark_logo@2x.png">
+    <img alt="Flüsterpost" src="custom_components/fluesterpost/brand/logo@2x.png" width="420">
+  </picture>
+</p>
+
+# Flüsterpost
+
+**Selbst gehostete WhatsApp-Anbindung für Home Assistant.**
+Kein GREEN-API, keine fremden Server, kein Meta-Business-Account.
+*Home Assistant flüstert, WhatsApp kommt an.*
+
+> [!WARNING]
+> Flüsterpost nutzt eine **inoffizielle** WhatsApp-Schnittstelle ([Baileys](https://github.com/WhiskeySockets/Baileys)).
+> WhatsApp kann Nummern, die so verbunden sind, **sperren**. Verwende am besten eine **Zweitnummer**
+> und nicht deine Hauptnummer. Nutzung auf eigene Gefahr. Dieses Projekt steht in keiner Verbindung
+> zu WhatsApp oder Meta.
+
+Flüsterpost besteht aus zwei Teilen:
+
+| Teil | Was es macht |
+|---|---|
+| **Add-on „Flüsterpost Bridge“** | Verbindet sich per QR-Code mit WhatsApp (wie WhatsApp Web) und stellt eine lokale REST-API bereit. Mit eigener Seite in der Seitenleiste. |
+| **Integration „Flüsterpost“** | Bringt WhatsApp in Home Assistant: Benachrichtigungen, Aktionen, Ereignisse, Sensoren – alles über die Oberfläche einrichtbar. |
+
+---
+
+## Inhalt
+
+- [Funktionen](#funktionen)
+- [Voraussetzungen](#voraussetzungen)
+- [Installation](#installation)
+- [Einrichtung](#einrichtung)
+- [Nachrichten senden](#nachrichten-senden)
+- [Nachrichten empfangen](#nachrichten-empfangen)
+- [Reaktionen 👍/👎](#reaktionen-)
+- [Assist per WhatsApp](#assist-per-whatsapp)
+- [Verbindung überwachen](#verbindung-überwachen)
+- [Beispiel-Automationen](#beispiel-automationen)
+- [Sicherheit und Datenschutz](#sicherheit-und-datenschutz)
+- [Fehlersuche](#fehlersuche)
+- [REST-API der Bridge](#rest-api-der-bridge)
+- [Entwicklung](#entwicklung)
+- [Lizenz](#lizenz)
+
+---
+
+## Funktionen
+
+- 📤 **Senden** an Nummern und Gruppen – Text, Bilder, Videos, Audio, Dokumente (per URL oder lokaler Datei, z. B. Kamera-Snapshot)
+- 🔔 **Benachrichtigungs-Entitäten** pro Empfänger (`notify.send_message`), mit Titel
+- 📥 **Empfangen**: eingehende Nachrichten lösen das Ereignis `fluesterpost_message_received` aus – **nur von erlaubten Absendern**
+- 👍 **Reaktionen** in beide Richtungen: Home Assistant reagiert mit Emoji, und du kannst auf Rückfragen mit 👍/👎 antworten
+- 🤖 **Assist per WhatsApp** (optional): schreib deinem Zuhause wie dem Sprachassistenten, mit Stichwort, auch in Gruppen
+- 🩺 **Verbindungsüberwachung**: Sensor, Reparatur-Meldungen und Blueprint für eine Push-Nachricht aufs Handy
+- 🖥️ **Seite in der Seitenleiste**: QR-Code, Status, API-Schlüssel, Testnachricht, Gruppen-IDs, Beispiel-Automationen, Assist-Einstellungen
+- 🔁 **Neustarts ohne neuen QR-Code**, automatischer Wiederaufbau der Verbindung
+- 🐢 **Sende-Bremse**: höchstens eine Nachricht pro Sekunde (verringert das Sperrrisiko), Warteschlange statt Verlust
+- 🇩🇪🇬🇧 Deutsch und Englisch
+
+## Voraussetzungen
+
+- **Home Assistant OS** oder **Supervised** (für das Add-on), getestet mit **Home Assistant 2026.12**
+- Architektur **amd64** oder **aarch64** (z. B. Raspberry Pi 4/5, Intel/AMD-PCs, VMs)
+- Ein Handy mit WhatsApp für die Nummer, die Flüsterpost verwenden soll (am besten eine Zweitnummer).
+  Das Handy muss gelegentlich online sein: WhatsApp meldet verknüpfte Geräte ab, wenn das Handy etwa
+  **14 Tage** nicht online war.
+
+## Installation
+
+### 1. Add-on
+
+[![Repository zu Home Assistant hinzufügen](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FMrHomeTinkerer%2Ffluesterpost)
+
+Oder von Hand:
+
+1. **Einstellungen → Add-ons → Add-on-Store → ⋮ → Repositories**
+2. `https://github.com/MrHomeTinkerer/fluesterpost` hinzufügen
+3. **Flüsterpost Bridge** installieren (das Bauen dauert ein paar Minuten) und **starten**
+4. **„In Seitenleiste anzeigen“** einschalten
+
+### 2. Integration
+
+**Mit HACS:**
+
+1. **HACS → ⋮ → Benutzerdefinierte Repositories** → `https://github.com/MrHomeTinkerer/fluesterpost`, Typ **Integration**
+2. **Flüsterpost** herunterladen
+3. Home Assistant **neu starten**
+
+**Ohne HACS:** Den Ordner `custom_components/fluesterpost` nach `/config/custom_components/` kopieren und Home Assistant neu starten.
+
+## Einrichtung
+
+1. **WhatsApp verbinden:** In der Seitenleiste **Flüsterpost** öffnen. Auf dem Handy in WhatsApp
+   **Einstellungen → Verknüpfte Geräte → Gerät hinzufügen** und den QR-Code scannen.
+   Der Status wechselt auf **„Verbunden“**.
+2. **API-Schlüssel kopieren:** Auf derselben Seite unter **API-Schlüssel** → „Kopieren“.
+   (Steht auch im Protokoll des Add-ons.)
+3. **Integration hinzufügen:** **Einstellungen → Geräte & Dienste → Integration hinzufügen → Flüsterpost**.
+   Host (`local-fluesterpost-bridge`) und Port (`8099`) sind vorausgefüllt, nur den API-Schlüssel eintragen.
+   Den Webhook für eingehende Nachrichten richtet die Integration selbst ein.
+4. **Empfänger anlegen:** Bei der Integration **„Empfänger hinzufügen“** → *Telefonnummer* oder *Gruppe*
+   (Gruppen werden aus einer Liste gewählt). Jeder Empfänger bekommt eine eigene Entität, z. B. `notify.whatsapp_ich`.
+5. **Erlaubte Absender festlegen:** Bei der Integration **„Konfigurieren“** → Nummern (z. B. `49171…`),
+   Gruppen-IDs (`…@g.us`) oder LIDs (`…@lid`) eintragen. **Ohne Eintrag kommt keine Nachricht in Home Assistant an.**
+
+### Add-on-Optionen
+
+| Option | Bedeutung |
+|---|---|
+| `api_key` | Leer lassen → wird beim ersten Start zufällig erzeugt |
+| `webhook_url` | Optional, setzt normalerweise die Integration selbst |
+| `log_level` | `trace`, `debug`, `info` (Standard), `warn`, `error`, `fatal` |
+
+## Nachrichten senden
+
+**Über einen Empfänger (Benachrichtigung):**
+
+```yaml
+action: notify.send_message
+target:
+  entity_id: notify.whatsapp_ich
+data:
+  title: "Waschmaschine"
+  message: "Die Wäsche ist fertig! 🧺"
+```
+
+Der Titel erscheint **fett** über der Nachricht.
+
+**Über die Aktionen der Integration:**
+
+| Aktion | Felder |
+|---|---|
+| `fluesterpost.send_message` | `to` (Nummer, international), `message` |
+| `fluesterpost.send_group_message` | `group_id`, `message` |
+| `fluesterpost.send_media` | `to` **oder** `group_id`; `url` **oder** `file`; optional `caption`, `filename` |
+| `fluesterpost.react` | `message_id`, `emoji` (Standard 👍, leer = Reaktion entfernen) |
+
+Alle `send_*`-Aktionen geben auf Wunsch die `message_id` zurück (`response_variable`).
+
+```yaml
+action: fluesterpost.send_media
+data:
+  group_id: "120363012345678901@g.us"
+  file: /config/www/snapshot.jpg
+  caption: "Jemand steht vor der Tür"
+```
+
+Lokale Dateien müssen unter [`allowlist_external_dirs`](https://www.home-assistant.io/integrations/homeassistant/#allowlist_external_dirs)
+freigegeben sein. Gruppen-IDs stehen auf der Flüsterpost-Seite in der Seitenleiste.
+
+## Nachrichten empfangen
+
+Jede Nachricht eines **erlaubten Absenders** löst das Ereignis `fluesterpost_message_received` aus:
+
+| Feld | Inhalt |
+|---|---|
+| `sender` | Nummer des Absenders (z. B. `491711234567`) |
+| `sender_name` | Anzeigename in WhatsApp |
+| `sender_lid` | WhatsApp-LID (falls die Nummer nicht bekannt ist) |
+| `text` | Text bzw. Bildunterschrift |
+| `is_group`, `group_id` | Gruppennachricht ja/nein, Gruppen-ID |
+| `timestamp` | Zeitpunkt (ISO 8601) |
+| `message_id` | ID der Nachricht (z. B. für `fluesterpost.react`) |
+| `message_type` | z. B. `conversation`, `imageMessage` |
+| `assist` | `true`, wenn Assist die Nachricht beantwortet hat |
+
+Zum Ausprobieren: **Entwicklerwerkzeuge → Ereignisse → `fluesterpost_message_received` lauschen**.
+
+## Reaktionen 👍/👎
+
+- **Home Assistant reagiert:** `fluesterpost.react` mit der `message_id` einer empfangenen oder gesendeten Nachricht.
+- **Du reagierst:** Jede Reaktion eines erlaubten Absenders löst `fluesterpost_reaction_received` aus
+  (`message_id`, `emoji`, `removed`, `target_from_me`, `sender`, `sender_name`, `is_group`, `group_id`, `timestamp`).
+
+Damit lassen sich **Rückfragen** bauen – siehe [`examples/rueckfrage_mit_reaktion.yaml`](examples/rueckfrage_mit_reaktion.yaml).
+Wichtig: Dafür `fluesterpost.send_message` verwenden (nicht `notify`), denn nur die Aktion liefert die `message_id`.
+
+Reagieren geht auf die **letzten 500 Nachrichten** seit dem letzten Start des Add-ons.
+
+## Assist per WhatsApp
+
+Optional, in der Seitenleiste ein- und ausschaltbar (Standard: aus). Dann beantwortet dein
+**bevorzugter Sprachassistent** (Einstellungen → Sprachassistenten) WhatsApp-Nachrichten – genau wie bei der Sprachsteuerung.
+
+- **Stichwort** (Auswahl oder eigenes, z. B. „Haus“): Nur Nachrichten wie „Haus, mach das Licht aus“ gehen an Assist.
+  So kommen sich Assist und eigene Automationen nicht in die Quere.
+- **Gruppenchats** (optional): nur mit Stichwort, Antwort geht in die Gruppe.
+- **Erledigte Befehle nur mit 👍 bestätigen** (optional): statt „Licht ausgeschaltet“ kommt ein Daumen.
+  Fragen und Fehler werden weiter als Text beantwortet.
+- Rückfragen von Assist („Welches Licht?“) funktionieren im selben Chat weiter.
+- Assist antwortet nur **erlaubten Absendern** und steuert nur, was für Assist **freigegeben** ist.
+
+> [!TIP]
+> Der eingebaute Assistent beantwortet „Wie warm ist es im …?“ nur mit **Thermostaten**.
+> Mit [`examples/temperatur_im_raum.yaml`](examples/temperatur_im_raum.yaml) nutzt er auch Temperatursensoren.
+
+## Verbindung überwachen
+
+- **Binärsensor „WhatsApp verbunden“** (aus = getrennt, abgemeldet oder Add-on nicht erreichbar)
+- **Sensor „Status“** (`connected`, `qr`, `connecting`, `disconnected`, `logged_out`, `starting`)
+- **Reparatur-Meldungen** unter *Einstellungen → Reparaturen*, wenn WhatsApp länger als 5 Minuten
+  getrennt ist oder das Add-on nicht erreichbar ist – sie verschwinden von selbst
+- **Blueprint „Flüsterpost: WhatsApp getrennt“**: Push-Nachricht aufs Handy (Home-Assistant-App), Gerät per Auswahl.
+  Die Integration legt ihn automatisch unter *Einstellungen → Automationen & Szenen → Blueprints* an.
+
+Statusänderungen meldet die Bridge sofort, zusätzlich fragt die Integration alle 60 Sekunden nach.
+
+## Beispiel-Automationen
+
+Alle Vorlagen liegen in [`examples/`](examples/) und stehen mit Kopieren-Knopf auch auf der Flüsterpost-Seite in der Seitenleiste.
+Einfügen: *Automation erstellen → ⋮ → In YAML bearbeiten*.
+
+**Benachrichtigung, wenn die Waschmaschine fertig ist** ([`waschmaschine_fertig.yaml`](examples/waschmaschine_fertig.yaml)):
+
+```yaml
+alias: "WhatsApp: Waschmaschine fertig"
+description: "Schickt eine WhatsApp, wenn die Waschmaschine 3 Minuten lang kaum noch Strom braucht."
+mode: single
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.waschmaschine_leistung
+    below: 5
+    for:
+      minutes: 3
+actions:
+  - action: notify.send_message
+    target:
+      entity_id: notify.whatsapp_ich
+    data:
+      title: "Waschmaschine"
+      message: "Die Wäsche ist fertig! 🧺"
+```
+
+**Auf „Licht aus“ reagieren – nur von erlaubten Nummern** ([`licht_aus_per_whatsapp.yaml`](examples/licht_aus_per_whatsapp.yaml)):
+
+```yaml
+alias: "WhatsApp: Licht aus per Nachricht"
+description: "Schaltet das Licht aus, wenn ein erlaubter Absender „Licht aus“ schreibt, und antwortet."
+mode: single
+triggers:
+  - trigger: event
+    event_type: fluesterpost_message_received
+conditions:
+  - condition: template
+    value_template: "{{ trigger.event.data.text | trim | lower == 'licht aus' }}"
+actions:
+  - action: light.turn_off
+    target:
+      entity_id: light.wohnzimmer
+  - action: fluesterpost.send_message
+    data:
+      to: "{{ trigger.event.data.sender }}"
+      message: "Erledigt, das Licht ist aus. 💡"
+```
+
+> [!IMPORTANT]
+> Die Prüfung „nur erlaubte Nummern“ übernimmt die Integration: Nachrichten anderer Absender lösen
+> das Ereignis gar nicht erst aus. Trotzdem gilt: Nur Absender eintragen, denen du die Steuerung deines Zuhauses anvertraust.
+
+Weitere Vorlagen: [`rueckfrage_mit_reaktion.yaml`](examples/rueckfrage_mit_reaktion.yaml) (Rückfrage mit 👍/👎),
+[`temperatur_im_raum.yaml`](examples/temperatur_im_raum.yaml) (Assist-Sätze für Temperatursensoren).
+
+## Sicherheit und Datenschutz
+
+- Alles läuft **lokal** in deinem Home Assistant. Nachrichten gehen direkt zwischen der Bridge und WhatsApp.
+- Die REST-API der Bridge verlangt einen **API-Schlüssel** (`X-Api-Key`) und ist nur im internen
+  Home-Assistant-Netz erreichbar (Port 8099 ist nach außen standardmäßig geschlossen).
+- Die Seite in der Seitenleiste ist nur über Home Assistant (Ingress) und nur für Administratoren erreichbar.
+- Der Webhook für eingehende Nachrichten ist auf das lokale Netz beschränkt (`local_only`).
+- Eingehende Nachrichten erreichen Home Assistant **nur von erlaubten Absendern**.
+- Die WhatsApp-Sitzung liegt im Add-on unter `/data` und ist in Backups des Add-ons enthalten.
+  Wer ein solches Backup hat, kann die Sitzung übernehmen – Backups entsprechend schützen.
+
+## Fehlersuche
+
+| Problem | Lösung |
+|---|---|
+| QR-Code erscheint nicht | Add-on-Protokoll prüfen; Seite in der Seitenleiste neu laden |
+| „WhatsApp ist nicht verbunden“ | Status auf der Flüsterpost-Seite prüfen, ggf. QR-Code neu scannen |
+| Reparatur „WhatsApp neu koppeln“ | Handy mit der Nummer war zu lange offline oder Gerät wurde in WhatsApp entfernt → QR neu scannen |
+| Eingehende Nachrichten kommen nicht an | Absender unter „Konfigurieren → Erlaubte Absender“ eingetragen? Webhook-URL steht ebenfalls dort |
+| „Die Nummer ist nicht bei WhatsApp registriert“ | Nummer international ohne führende 0 angeben (`49171…`) |
+| Reaktion: „Nachricht nicht (mehr) bekannt“ | Nur die letzten 500 Nachrichten seit Add-on-Start sind bekannt |
+| Home Assistant nutzt SSL direkt (`ssl_certificate`) | Die Webhook-URL `https://homeassistant:…` passt dann nicht zum Zertifikat – bekannte Einschränkung |
+
+Mehr Details: Add-on-Option `log_level: debug`.
+
+## REST-API der Bridge
+
+Für eigene Werkzeuge; alle Aufrufe brauchen den Header `X-Api-Key`.
+
+| Methode | Pfad | Zweck |
+|---|---|---|
+| `GET` | `/status` | Verbindungsstatus, eigene Nummer, Warteschlange |
+| `GET` | `/qr` | QR-Code als PNG (Schlüssel auch als `?api_key=` möglich) |
+| `POST` | `/send` | `{ "to": "49171…", "message": "…" }` |
+| `POST` | `/send/group` | `{ "group_id": "…@g.us", "message": "…" }` |
+| `POST` | `/send/media` | `to` oder `group_id`; `url` oder `base64` (+ `mimetype`); optional `caption`, `filename` |
+| `POST` | `/react` | `{ "message_id": "…", "emoji": "👍" }` |
+| `GET` | `/groups` | Gruppen mit ID, Name, Mitgliederzahl |
+| `GET`/`PUT` | `/webhook` | Webhook-URL lesen/setzen |
+
+Fehler kommen immer als `{ "success": false, "error": "…", "code": "…" }`.
+
+## Entwicklung
+
+```text
+fluesterpost/
+├── repository.yaml                 # Add-on-Repository
+├── fluesterpost_bridge/            # Add-on (Node.js, Baileys)
+│   ├── src/                        # Bridge, REST-API, Seitenleiste
+│   └── test/                       # node:test
+├── custom_components/fluesterpost/ # Integration (Python)
+├── tests/integration/              # pytest-homeassistant-custom-component
+└── examples/                       # Beispiel-Automationen (getestet)
+```
+
+- **Bridge:** `cd fluesterpost_bridge && npm ci && npm test && npm run lint`
+- **Integration:** `ruff check . && ruff format --check .` und die Tests mit
+  `pytest-homeassistant-custom-component`. Home Assistant 2026.12 ersetzt `httpx` durch `httpx2`;
+  deshalb Home Assistant vor pytest laden: `python -c "import homeassistant, sys, pytest; sys.exit(pytest.main())"`
+
+## Lizenz
+
+[MIT](LICENSE). Flüsterpost nutzt [Baileys](https://github.com/WhiskeySockets/Baileys) (MIT).
+WhatsApp ist eine Marke von Meta Platforms, Inc.; dieses Projekt ist davon unabhängig.

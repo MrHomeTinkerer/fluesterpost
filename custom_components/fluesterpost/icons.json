@@ -1,0 +1,34 @@
+{
+  "entity": {
+    "sensor": {
+      "status": {
+        "default": "mdi:whatsapp",
+        "state": {
+          "connected": "mdi:check-network-outline",
+          "qr": "mdi:qrcode-scan",
+          "disconnected": "mdi:close-network-outline",
+          "logged_out": "mdi:logout"
+        }
+      }
+    },
+    "binary_sensor": {
+      "connected": {
+        "default": "mdi:whatsapp"
+      }
+    }
+  },
+  "services": {
+    "send_message": {
+      "service": "mdi:message-text"
+    },
+    "send_group_message": {
+      "service": "mdi:account-group"
+    },
+    "send_media": {
+      "service": "mdi:image"
+    },
+    "react": {
+      "service": "mdi:thumb-up"
+    }
+  }
+}

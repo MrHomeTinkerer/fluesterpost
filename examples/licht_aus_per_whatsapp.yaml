@@ -1,0 +1,17 @@
+alias: "WhatsApp: Licht aus per Nachricht"
+description: "Schaltet das Licht aus, wenn ein erlaubter Absender „Licht aus“ schreibt, und antwortet."
+mode: single
+triggers:
+  - trigger: event
+    event_type: fluesterpost_message_received
+conditions:
+  - condition: template
+    value_template: "{{ trigger.event.data.text | trim | lower == 'licht aus' }}"
+actions:
+  - action: light.turn_off
+    target:
+      entity_id: light.wohnzimmer
+  - action: fluesterpost.send_message
+    data:
+      to: "{{ trigger.event.data.sender }}"
+      message: "Erledigt, das Licht ist aus. 💡"

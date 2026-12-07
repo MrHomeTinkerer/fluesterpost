@@ -1,0 +1,22 @@
+{
+  "domain": "fluesterpost",
+  "name": "Flüsterpost",
+  "after_dependencies": [
+    "assist_pipeline"
+  ],
+  "codeowners": [
+    "@MrHomeTinkerer"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "conversation",
+    "webhook"
+  ],
+  "documentation": "https://github.com/MrHomeTinkerer/fluesterpost",
+  "integration_type": "service",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/MrHomeTinkerer/fluesterpost/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.4.0"
+}

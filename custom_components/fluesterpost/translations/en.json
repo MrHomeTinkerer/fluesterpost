@@ -1,0 +1,251 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect Flüsterpost Bridge",
+        "description": "Connect Home Assistant to the Flüsterpost Bridge add-on. The webhook for incoming messages is set up automatically.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "api_key": "API key"
+        },
+        "data_description": {
+          "host": "Hostname of the Flüsterpost Bridge add-on. Usually local-fluesterpost-bridge.",
+          "port": "Port of the bridge REST API. Usually 8099.",
+          "api_key": "Shown on the Flüsterpost page in the sidebar and in the add-on log."
+        }
+      },
+      "reconfigure": {
+        "title": "Change bridge connection",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "api_key": "API key"
+        },
+        "data_description": {
+          "host": "Hostname of the Flüsterpost Bridge add-on. Usually local-fluesterpost-bridge.",
+          "port": "Port of the bridge REST API. Usually 8099.",
+          "api_key": "Shown on the Flüsterpost page in the sidebar and in the add-on log."
+        }
+      },
+      "reauth_confirm": {
+        "title": "API key no longer valid",
+        "description": "The bridge rejected the API key. Enter the current key from the Flüsterpost page.",
+        "data": {
+          "api_key": "API key"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot reach the bridge. Is the add-on running?",
+      "invalid_auth": "Invalid API key",
+      "unknown": "Unexpected error"
+    },
+    "abort": {
+      "already_configured": "Already configured",
+      "single_instance_allowed": "Only one Flüsterpost connection is possible.",
+      "reconfigure_successful": "Connection updated",
+      "reauth_successful": "API key updated"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Allowed senders",
+        "description": "Only messages from these senders trigger the event `fluesterpost_message_received`. Enter phone numbers in international format (e.g. 49171…), group IDs (…@g.us, then every member of that group is allowed) or LIDs (…@lid). An empty list blocks all incoming messages.\n\nWebhook URL used by the bridge: `{webhook_url}`",
+        "data": {
+          "allowed_senders": "Allowed senders"
+        }
+      }
+    },
+    "error": {
+      "invalid_sender": "Invalid entry: {invalid}"
+    }
+  },
+  "config_subentries": {
+    "recipient": {
+      "entry_type": "Recipient",
+      "initiate_flow": {
+        "user": "Add recipient"
+      },
+      "step": {
+        "user": {
+          "title": "Add recipient",
+          "description": "Each recipient gets its own notify entity.",
+          "menu_options": {
+            "number": "Phone number",
+            "group": "Group"
+          }
+        },
+        "number": {
+          "title": "Recipient: phone number",
+          "data": {
+            "name": "Name",
+            "target": "Phone number"
+          },
+          "data_description": {
+            "name": "e.g. Me, Family",
+            "target": "International format, e.g. 49171…"
+          }
+        },
+        "group": {
+          "title": "Recipient: group",
+          "description": "Pick a group. If the list is empty, the bridge is not connected; you can also enter the group ID from the Flüsterpost page.",
+          "data": {
+            "target": "Group",
+            "name": "Name (optional)"
+          },
+          "data_description": {
+            "name": "Defaults to the group name"
+          }
+        }
+      },
+      "error": {
+        "invalid_number": "Invalid phone number",
+        "invalid_group": "Invalid group ID"
+      },
+      "abort": {
+        "already_configured": "This recipient already exists"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "starting": "Starting",
+          "connecting": "Connecting",
+          "qr": "Waiting for QR scan",
+          "connected": "Connected",
+          "disconnected": "Disconnected",
+          "logged_out": "Logged out"
+        }
+      }
+    },
+    "binary_sensor": {
+      "connected": {
+        "name": "WhatsApp connected"
+      }
+    }
+  },
+  "services": {
+    "send_message": {
+      "name": "Send message",
+      "description": "Sends a WhatsApp message to a phone number.",
+      "fields": {
+        "to": {
+          "name": "To",
+          "description": "Phone number in international format."
+        },
+        "message": {
+          "name": "Message",
+          "description": "Text of the message."
+        }
+      }
+    },
+    "send_group_message": {
+      "name": "Send group message",
+      "description": "Sends a WhatsApp message to a group.",
+      "fields": {
+        "group_id": {
+          "name": "Group ID",
+          "description": "See the Flüsterpost page in the sidebar."
+        },
+        "message": {
+          "name": "Message",
+          "description": "Text of the message."
+        }
+      }
+    },
+    "send_media": {
+      "name": "Send media",
+      "description": "Sends an image, video, audio or file to a number or group.",
+      "fields": {
+        "to": {
+          "name": "To",
+          "description": "Phone number (or use group ID)."
+        },
+        "group_id": {
+          "name": "Group ID",
+          "description": "Group (instead of a phone number)."
+        },
+        "url": {
+          "name": "URL",
+          "description": "Address of the file (or use file)."
+        },
+        "file": {
+          "name": "File",
+          "description": "Local path, e.g. /config/www/snapshot.jpg. Must be in allowlist_external_dirs."
+        },
+        "caption": {
+          "name": "Caption",
+          "description": "Text below the image."
+        },
+        "filename": {
+          "name": "File name",
+          "description": "Shown for documents."
+        }
+      }
+    },
+    "react": {
+      "name": "React to message",
+      "description": "Reacts to a WhatsApp message with an emoji (e.g. 👍 as confirmation).",
+      "fields": {
+        "message_id": {
+          "name": "Message ID",
+          "description": "ID of the message, e.g. {{ trigger.event.data.message_id }}. Works for the last 500 messages since the bridge started."
+        },
+        "emoji": {
+          "name": "Emoji",
+          "description": "Default 👍. Empty removes the reaction."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Flüsterpost is not set up or not loaded."
+    },
+    "not_connected": {
+      "message": "WhatsApp is not connected. Scan the QR code on the Flüsterpost page."
+    },
+    "send_failed": {
+      "message": "Sending failed: {error}"
+    },
+    "invalid_request": {
+      "message": "Invalid request: {error}"
+    },
+    "missing_recipient": {
+      "message": "Specify either a phone number or a group ID."
+    },
+    "missing_source": {
+      "message": "Specify either a URL or a file."
+    },
+    "file_not_allowed": {
+      "message": "Access to {file} is not allowed. Add the folder to allowlist_external_dirs."
+    },
+    "file_read_failed": {
+      "message": "Cannot read {file}: {error}"
+    },
+    "invalid_auth": {
+      "message": "Invalid API key for the bridge."
+    },
+    "cannot_connect": {
+      "message": "Cannot reach the bridge: {error}"
+    },
+    "update_failed": {
+      "message": "Status of the bridge could not be read: {error}"
+    }
+  },
+  "issues": {
+    "relink_required": {
+      "title": "Flüsterpost: link WhatsApp again",
+      "description": "WhatsApp has been logged out for several minutes (for example because the phone with this number was offline for about 14 days, or the device was removed in WhatsApp). Messages can neither be sent nor received.\n\nOpen **Flüsterpost** in the sidebar and scan the QR code with WhatsApp (Settings → Linked devices → Link a device). This notice disappears automatically once the connection is back."
+    },
+    "bridge_unreachable": {
+      "title": "Flüsterpost: bridge not reachable",
+      "description": "Home Assistant has not been able to reach the Flüsterpost Bridge add-on for several minutes. Check under **Settings → Add-ons → Flüsterpost Bridge** that the add-on is running, and look at its log. This notice disappears automatically once the bridge is reachable again."
+    }
+  }
+}

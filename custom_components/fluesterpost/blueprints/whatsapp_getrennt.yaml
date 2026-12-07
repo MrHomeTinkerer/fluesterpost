@@ -1,0 +1,91 @@
+blueprint:
+  name: "Flüsterpost: WhatsApp getrennt"
+  description: >-
+    Schickt eine Push-Nachricht über die Home-Assistant-App, wenn Flüsterpost nicht
+    mehr mit WhatsApp verbunden ist, z. B. weil die Anmeldung abgelaufen ist oder das
+    Add-on nicht läuft. Auf Wunsch auch, wenn die Verbindung wieder steht.
+  domain: automation
+  author: Flüsterpost
+  input:
+    connection_sensor:
+      name: Verbindungs-Sensor
+      description: Der Sensor „WhatsApp verbunden“ von Flüsterpost.
+      selector:
+        entity:
+          filter:
+            - integration: fluesterpost
+              domain: binary_sensor
+    notify_device:
+      name: Gerät für die Push-Nachricht
+      description: Ein Handy oder Tablet mit der offiziellen Home-Assistant-App.
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+    delay:
+      name: Wartezeit
+      description: >-
+        So lange muss die Verbindung weg sein, bevor eine Nachricht kommt.
+        Kurze Aussetzer werden so ignoriert.
+      default:
+        minutes: 5
+      selector:
+        duration:
+    notify_reconnect:
+      name: Auch melden, wenn die Verbindung wieder steht
+      default: false
+      selector:
+        boolean:
+
+mode: single
+
+triggers:
+  - trigger: state
+    entity_id: !input connection_sensor
+    to: "off"
+    for: !input delay
+    id: getrennt
+  - trigger: state
+    entity_id: !input connection_sensor
+    from: "off"
+    to: "on"
+    id: verbunden
+
+variables:
+  notify_reconnect: !input notify_reconnect
+  delay: !input delay
+  delay_seconds: >-
+    {{ (delay.hours | default(0) | int) * 3600
+       + (delay.minutes | default(0) | int) * 60
+       + (delay.seconds | default(0) | int) }}
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: getrennt
+        sequence:
+          - alias: "Push: WhatsApp getrennt"
+            domain: mobile_app
+            type: notify
+            device_id: !input notify_device
+            title: "WhatsApp getrennt"
+            message: >-
+              Flüsterpost ist nicht mehr mit WhatsApp verbunden. Öffne in Home Assistant
+              die Seite „Flüsterpost“ und scanne bei Bedarf den QR-Code neu.
+      - conditions:
+          - condition: trigger
+            id: verbunden
+          # Nur melden, wenn vorher wirklich eine „getrennt“-Nachricht kam
+          - condition: template
+            value_template: >-
+              {{ notify_reconnect and
+                 (as_timestamp(trigger.to_state.last_changed)
+                  - as_timestamp(trigger.from_state.last_changed)) >= delay_seconds }}
+        sequence:
+          - alias: "Push: WhatsApp wieder verbunden"
+            domain: mobile_app
+            type: notify
+            device_id: !input notify_device
+            title: "WhatsApp verbunden"
+            message: "Flüsterpost ist wieder mit WhatsApp verbunden. ✅"

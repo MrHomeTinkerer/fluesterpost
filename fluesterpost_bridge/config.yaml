@@ -1,0 +1,28 @@
+name: "Flüsterpost Bridge"
+version: "0.5.0"
+slug: fluesterpost_bridge
+description: "Selbst gehostete WhatsApp-Anbindung für Home Assistant (Baileys)"
+url: "https://github.com/MrHomeTinkerer/fluesterpost"
+arch:
+  - aarch64
+  - amd64
+init: false
+startup: application
+boot: auto
+# Eigene Seite in der HA-Seitenleiste (nur für Administratoren)
+ingress: true
+ingress_port: 8098
+panel_icon: mdi:whatsapp
+panel_title: "Flüsterpost"
+# Im internen HA-Netz ist der Port immer erreichbar.
+# Die Freigabe nach außen ist standardmäßig aus (null) und nur für Tests gedacht.
+ports:
+  8099/tcp:
+ports_description:
+  8099/tcp: "REST-API (nur für Tests von außen nötig)"
+options:
+  log_level: info
+schema:
+  api_key: "password?"
+  webhook_url: "url?"
+  log_level: "list(trace|debug|info|warn|error|fatal)"

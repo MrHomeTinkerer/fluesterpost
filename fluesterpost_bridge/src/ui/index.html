@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flüsterpost</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f4f5f2;
+    --card: #ffffff;
+    --text: #1c1f1a;
+    --muted: #63695f;
+    --line: #e2e5de;
+    --accent: #2e7d4f;
+    --accent-text: #ffffff;
+    --ok: #2e7d4f;
+    --warn: #b7791f;
+    --bad: #c0392b;
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111311;
+      --card: #1b1e1a;
+      --text: #e8ebe5;
+      --muted: #9aa196;
+      --line: #2c302a;
+      --accent: #4caf78;
+      --accent-text: #0d130f;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  main { max-width: 920px; margin: 0 auto; padding: 24px 16px 48px; }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  header h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+  header .tag { color: var(--muted); font-size: 14px; }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+  }
+  .card.wide { grid-column: 1 / -1; }
+  .card h2 { font-size: 15px; margin: 0 0 12px; font-weight: 600; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .status { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 600; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--muted); flex: none; }
+  .dot.ok { background: var(--ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 20%, transparent); }
+  .dot.warn { background: var(--warn); }
+  .dot.bad { background: var(--bad); }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 14px 0 0; font-size: 14px; }
+  dt { color: var(--muted); }
+  dd { margin: 0; word-break: break-all; }
+  .qr { text-align: center; }
+  .qr img { width: 100%; max-width: 280px; border-radius: 10px; background: #fff; padding: 6px; }
+  .qr ol { text-align: left; font-size: 14px; padding-left: 20px; margin: 10px 0 0; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  input {
+    flex: 1; min-width: 0;
+    font: inherit; font-size: 14px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--text);
+  }
+  input.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+  button {
+    font: inherit; font-size: 14px; font-weight: 500;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--text);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  button:hover { border-color: var(--muted); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  button.danger { color: var(--bad); }
+  button:disabled { opacity: 0.5; cursor: default; }
+  .msg { font-size: 13px; margin-top: 8px; min-height: 1.2em; }
+  .msg.ok { color: var(--ok); }
+  .msg.bad { color: var(--bad); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { color: var(--muted); font-weight: 500; font-size: 13px; }
+  td.id { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--muted); word-break: break-all; }
+  td.act { width: 1%; }
+  .hidden { display: none !important; }
+  .warnbox { font-size: 13px; color: var(--muted); border-left: 3px solid var(--warn); padding: 4px 0 4px 10px; margin-top: 12px; }
+  .tabs { display: flex; gap: 6px; margin: 4px 0 14px; flex-wrap: wrap; }
+  .tabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  .example p { margin: 0 0 10px; font-size: 14px; }
+  .example ol { font-size: 14px; padding-left: 20px; margin: 0 0 12px; }
+  .example ol li { margin-bottom: 3px; }
+  .codebox { position: relative; }
+  .codebox pre {
+    margin: 0;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    overflow-x: auto;
+    font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .codebox .copy { position: absolute; top: 8px; right: 8px; padding: 5px 10px; font-size: 13px; }
+  mark {
+    background: color-mix(in srgb, var(--warn) 25%, transparent);
+    color: inherit;
+    border-radius: 3px;
+    padding: 0 2px;
+  }
+  .legend { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+  .switch { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .switch input { width: 20px; height: 20px; flex: none; accent-color: var(--accent); cursor: pointer; }
+  .badge { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .badge.on { color: var(--ok); border-color: var(--ok); }
+  .chat { display: grid; gap: 6px; margin: 8px 0 4px; max-width: 420px; }
+  .bubble { padding: 6px 10px; border-radius: 10px; font-size: 14px; width: fit-content; max-width: 90%; }
+  .bubble.me { background: color-mix(in srgb, var(--accent) 18%, transparent); justify-self: end; }
+  .bubble.ha { background: var(--bg); border: 1px solid var(--line); }
+  #assist-settings[aria-disabled="true"] { opacity: 0.55; }
+  select {
+    font: inherit; font-size: 14px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--text);
+  }
+  .legend.warn { color: var(--warn); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div style="font-size:30px" aria-hidden="true">🐸</div>
+    <div>
+      <h1>Flüsterpost</h1>
+      <div class="tag">Home Assistant flüstert, WhatsApp kommt an.</div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <section class="card" id="card-status">
+      <h2>Verbindung</h2>
+      <div class="status"><span class="dot" id="dot"></span><span id="status-text">Lade …</span></div>
+      <dl id="details">
+        <dt>Nummer</dt><dd id="d-number">–</dd>
+        <dt>Name</dt><dd id="d-name">–</dd>
+        <dt>Webhook</dt><dd id="d-webhook">–</dd>
+        <dt>Warteschlange</dt><dd id="d-queue">–</dd>
+      </dl>
+    </section>
+
+    <section class="card qr hidden" id="card-qr">
+      <h2>Mit WhatsApp verbinden</h2>
+      <img id="qr-img" alt="QR-Code zum Verbinden mit WhatsApp">
+      <ol>
+        <li>WhatsApp auf dem Handy öffnen</li>
+        <li><b>Einstellungen → Verknüpfte Geräte → Gerät hinzufügen</b></li>
+        <li>Diesen Code scannen. Er erneuert sich automatisch.</li>
+      </ol>
+      <div class="warnbox">Inoffizielle Schnittstelle: Am besten eine Zweitnummer verwenden.</div>
+    </section>
+
+    <section class="card">
+      <h2>API-Schlüssel</h2>
+      <p class="muted" style="margin:0 0 10px">Brauchst du beim Einrichten der Flüsterpost-Integration.</p>
+      <div class="row">
+        <input id="key" class="mono" type="password" readonly value="">
+        <button id="key-toggle">Anzeigen</button>
+        <button id="key-copy">Kopieren</button>
+      </div>
+      <div class="msg" id="key-msg"></div>
+      <dl>
+        <dt>Adresse</dt><dd class="mono">http://local-fluesterpost-bridge:8099</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Testnachricht</h2>
+      <label for="t-to">An Nummer (international, z. B. 49171…)</label>
+      <input id="t-to" inputmode="tel" autocomplete="off" placeholder="49171…">
+      <label for="t-msg">Text</label>
+      <input id="t-msg" value="Test von Flüsterpost 🐸">
+      <div class="row" style="margin-top:12px">
+        <button class="primary" id="t-send">Senden</button>
+      </div>
+      <div class="msg" id="t-res"></div>
+    </section>
+
+    <section class="card wide">
+      <div class="row" style="justify-content:space-between; margin-bottom:8px">
+        <h2 style="margin:0">Gruppen</h2>
+        <button id="g-load">Laden</button>
+      </div>
+      <p class="muted" style="margin:0 0 8px">Die Gruppen-ID brauchst du für Gruppen-Nachrichten in Automationen.</p>
+      <div class="msg" id="g-msg"></div>
+      <table id="g-table" class="hidden">
+        <thead><tr><th>Name</th><th>Mitglieder</th><th>Gruppen-ID</th><th></th></tr></thead>
+        <tbody id="g-body"></tbody>
+      </table>
+    </section>
+
+    <section class="card wide" id="card-assist">
+      <div class="row" style="justify-content:space-between; margin-bottom:6px">
+        <h2 style="margin:0">🤖 Assist: Chatte mit deinem Zuhause</h2>
+        <span class="badge" id="assist-badge">aus</span>
+      </div>
+      <p class="muted" style="margin:0 0 12px">
+        Optional. Ist es eingeschaltet, schickst du Home Assistant ganz normale Sätze per WhatsApp und
+        bekommst eine Antwort, wie beim Sprachassistenten. Es antwortet der Assistent, der unter
+        <b>Einstellungen → Sprachassistenten</b> als bevorzugt eingestellt ist.
+      </p>
+      <label class="switch">
+        <input type="checkbox" id="assist-enabled"> Assist per WhatsApp verwenden
+      </label>
+      <div id="assist-settings" aria-disabled="true" style="margin-top:12px">
+        <label for="assist-preset">Stichwort</label>
+        <div class="row" style="max-width:520px; flex-wrap:wrap">
+          <select id="assist-preset">
+            <option value="">Kein Stichwort (jede Nachricht)</option>
+            <option>Haus</option>
+            <option>Hey Haus</option>
+            <option>Assist</option>
+            <option>Jarvis</option>
+            <option>@ha</option>
+            <option value="__custom__">Eigenes …</option>
+          </select>
+          <input id="assist-keyword" maxlength="30" placeholder="Eigenes Stichwort" autocomplete="off" class="hidden">
+          <button id="assist-save">Speichern</button>
+        </div>
+        <div class="legend">
+          Mit Stichwort gehen nur Nachrichten an Assist, die damit beginnen, z. B.
+          „<span id="assist-example-kw">Haus</span>, mach das Licht aus“. Groß- und Kleinschreibung
+          ist egal. So stören sich Assist und eigene Automationen (wie „Licht aus“) nicht.
+        </div>
+
+        <label class="switch" style="margin-top:14px; font-weight:500">
+          <input type="checkbox" id="assist-groups"> Auch in Gruppenchats antworten
+        </label>
+        <label class="switch" style="margin-top:14px; font-weight:500">
+          <input type="checkbox" id="assist-react"> Erledigte Befehle nur mit 👍 bestätigen
+        </label>
+        <div class="legend">
+          Statt „Licht ausgeschaltet“ setzt Home Assistant einen 👍 auf deine Nachricht.
+          Fragen (z. B. „Wie warm ist es?“) und Fehler werden weiter als Text beantwortet.
+        </div>
+        <div class="legend" id="assist-groups-hint" style="margin-top:12px">
+          In Gruppen reagiert Assist <b>nur mit Stichwort</b> und antwortet in die Gruppe.
+          Erlaubt ist, wer als Nummer freigegeben ist oder in einer freigegebenen Gruppe schreibt.
+        </div>
+        <div class="chat" aria-label="Beispiel">
+          <div class="bubble me">Haus, wie warm ist es im Bad?</div>
+          <div class="bubble ha">Die Temperatur im Bad beträgt 21,5 °C.</div>
+          <div class="bubble me">Haus, schalte das Licht im Wohnzimmer aus</div>
+          <div class="bubble ha">Licht ausgeschaltet.</div>
+        </div>
+      </div>
+      <div class="msg" id="assist-msg"></div>
+      <div class="warnbox">
+        Assist antwortet nur <b>erlaubten Absendern</b> (Integration → „Konfigurieren“), in Gruppen nur,
+        wenn oben eingeschaltet. Steuern kann Assist nur, was unter
+        <b>Einstellungen → Sprachassistenten → Entitäten freigeben</b> für Assist freigegeben ist.
+      </div>
+    </section>
+
+    <section class="card wide" id="card-examples">
+      <h2>Beispiel-Automationen</h2>
+      <p class="muted" style="margin:0 0 4px">
+        Zum Ausprobieren: Vorlage kopieren, in Home Assistant einfügen, die
+        <mark>markierten Stellen</mark> an dein Zuhause anpassen, speichern.
+      </p>
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-tab="ex-send">📤 Nachricht senden</button>
+        <button role="tab" aria-selected="false" data-tab="ex-receive">📥 Auf Nachricht reagieren</button>
+        <button role="tab" aria-selected="false" data-tab="ex-monitor">🔔 Verbindung überwachen</button>
+        <button role="tab" aria-selected="false" data-tab="ex-temp">🌡️ Assist-Sätze</button>
+        <button role="tab" aria-selected="false" data-tab="ex-react">👍 Reaktionen</button>
+      </div>
+
+      <div class="example" id="ex-send" role="tabpanel">
+        <p><b>Waschmaschine fertig:</b> Sobald die Waschmaschine 3 Minuten lang weniger als 5 Watt
+          braucht, bekommst du eine WhatsApp. Dafür brauchst du eine Steckdose mit Strommessung.</p>
+        <div class="codebox">
+          <button class="copy" data-copy="code-send">Kopieren</button>
+<pre id="code-send">alias: "WhatsApp: Waschmaschine fertig"
+description: "Schickt eine WhatsApp, wenn die Waschmaschine 3 Minuten lang kaum noch Strom braucht."
+mode: single
+triggers:
+  - trigger: numeric_state
+    entity_id: <mark>sensor.waschmaschine_leistung</mark>
+    below: 5
+    for:
+      minutes: 3
+actions:
+  - action: notify.send_message
+    target:
+      entity_id: <mark>notify.whatsapp_ich</mark>
+    data:
+      title: "Waschmaschine"
+      message: "Die Wäsche ist fertig! 🧺"
+</pre>
+        </div>
+        <div class="legend">
+          <code>sensor.waschmaschine_leistung</code>: der Leistungs-Sensor deiner Steckdose (in Watt).<br>
+          <code>notify.whatsapp_ich</code>: dein Empfänger. Neue Empfänger legst du bei der Integration
+          unter <b>„Empfänger hinzufügen“</b> an; für Gruppen gibt es dort auch „Gruppe“.
+        </div>
+      </div>
+
+      <div class="example hidden" id="ex-receive" role="tabpanel">
+        <p><b>„Licht aus“ per WhatsApp:</b> Schreibt ein erlaubter Absender „Licht aus“, geht das
+          Licht aus und Home Assistant antwortet „Erledigt“. Groß- und Kleinschreibung ist egal.</p>
+        <div class="codebox">
+          <button class="copy" data-copy="code-receive">Kopieren</button>
+<pre id="code-receive">alias: "WhatsApp: Licht aus per Nachricht"
+description: "Schaltet das Licht aus, wenn ein erlaubter Absender „Licht aus“ schreibt, und antwortet."
+mode: single
+triggers:
+  - trigger: event
+    event_type: fluesterpost_message_received
+conditions:
+  - condition: template
+    value_template: "{{ trigger.event.data.text | trim | lower == '<mark>licht aus</mark>' }}"
+actions:
+  - action: light.turn_off
+    target:
+      entity_id: <mark>light.wohnzimmer</mark>
+  - action: fluesterpost.send_message
+    data:
+      to: "{{ trigger.event.data.sender }}"
+      message: "Erledigt, das Licht ist aus. 💡"
+</pre>
+        </div>
+        <div class="legend">
+          <code>licht aus</code>: das Stichwort, klein geschrieben.<br>
+          <code>light.wohnzimmer</code>: dein Licht (oder z. B. <code>switch.…</code> mit <code>switch.turn_off</code>).
+        </div>
+        <div class="warnbox">
+          <b>Wichtig:</b> Die Automation reagiert nur auf Absender, die bei der Integration unter
+          <b>„Konfigurieren“ → „Erlaubte Absender“</b> eingetragen sind. Alle anderen Nachrichten
+          kommen gar nicht erst in Home Assistant an.
+        </div>
+        <p class="muted" style="margin:10px 0 0">
+          In der Nachricht stehen außerdem: <code>sender</code> (Nummer), <code>sender_name</code>,
+          <code>is_group</code>, <code>group_id</code>, <code>timestamp</code>.
+          Zum Ansehen: Entwicklerwerkzeuge → Ereignisse → auf <code>fluesterpost_message_received</code> lauschen.
+        </p>
+      </div>
+
+      <div class="example hidden" id="ex-monitor" role="tabpanel">
+        <p><b>Push aufs Handy, wenn WhatsApp getrennt ist:</b> Läuft z. B. die Anmeldung ab
+          (WhatsApp meldet verknüpfte Geräte ab, wenn das Handy mit dieser Nummer etwa 14 Tage
+          offline war) oder läuft das Add-on nicht, bekommst du eine Nachricht über die
+          Home-Assistant-App. Dafür gibt es einen fertigen <b>Blueprint</b>, ganz ohne YAML:</p>
+        <ol>
+          <li><b>Einstellungen → Automationen &amp; Szenen → Blueprints</b></li>
+          <li><b>„Flüsterpost: WhatsApp getrennt“</b> anklicken</li>
+          <li><b>Verbindungs-Sensor:</b> „Flüsterpost WhatsApp verbunden“ wählen</li>
+          <li><b>Gerät für die Push-Nachricht:</b> dein Handy aus der Liste wählen</li>
+          <li>Wartezeit lassen (5 Minuten) oder ändern, optional „Auch melden, wenn die Verbindung
+            wieder steht“ einschalten, dann <b>Speichern</b></li>
+        </ol>
+        <div class="legend">
+          Den Blueprint legt die Flüsterpost-Integration beim Start automatisch an. Falls er fehlt:
+          Home Assistant einmal neu starten.
+        </div>
+        <p class="muted" style="margin:12px 0 0">
+          <b>Auch ohne Automation</b> meldet sich Home Assistant: Ist WhatsApp länger als
+          5 Minuten getrennt, erscheint unter <b>Einstellungen → Reparaturen</b> ein Hinweis.
+          Für eigene Automationen gibt es den Sensor <b>„WhatsApp verbunden“</b>
+          (an = verbunden, aus = getrennt, abgemeldet oder Add-on nicht erreichbar).
+        </p>
+      </div>
+
+      <div class="example hidden" id="ex-temp" role="tabpanel">
+        <p><b>„Wie warm ist es im Wohnzimmer?“</b> Der eingebaute Assistent beantwortet diese Frage nur
+          mit einem <b>Thermostat</b> im Raum. Hast du nur Temperatursensoren, sagt er „kein Thermostat
+          gefunden“. Diese Vorlage bringt Assist eigene Sätze bei: Er nimmt dann die Temperatursensoren
+          des Bereichs (bei mehreren den Mittelwert).</p>
+        <p>Funktioniert für <b>alle Räume</b>, per WhatsApp (Assist-Schalter oben) und per Sprache.
+          Anpassen musst du nichts. Andere Fragen beantwortet Assist wie bisher.</p>
+        <div class="codebox">
+          <button class="copy" data-copy="code-temp">Kopieren</button>
+<pre id="code-temp">alias: "Assist: Temperatur im Raum"
+description: "Beantwortet „Wie warm ist es im …?“ mit den Temperatursensoren des Bereichs (auch per WhatsApp)."
+mode: parallel
+triggers:
+  - trigger: conversation
+    command:
+      - "Wie warm ist es (im|in der|in|auf der) {bereich}"
+      - "Wie (ist|hoch ist) die Temperatur (im|in der|in|auf der) {bereich}"
+      - "Wie kalt ist es (im|in der|in|auf der) {bereich}"
+actions:
+  - variables:
+      bereich_name: "{{ trigger.slots.bereich }}"
+      bereich_id: "{{ area_id(bereich_name) }}"
+      werte: &gt;-
+        {{ area_entities(bereich_id)
+           | select('match', 'sensor\.')
+           | select('is_state_attr', 'device_class', 'temperature')
+           | select('has_value')
+           | map('states') | map('float') | list
+           if bereich_id else [] }}
+  - set_conversation_response: &gt;-
+      {% if not bereich_id %}
+        Den Bereich {{ bereich_name }} kenne ich nicht.
+      {% elif werte | count == 0 %}
+        Im Bereich {{ area_name(bereich_id) }} habe ich keinen Temperatursensor gefunden.
+      {% else %}
+        Im Bereich {{ area_name(bereich_id) }} sind es
+        {{ (werte | sum / werte | count) | round(1) | string | replace('.', ',') }} Grad.
+      {% endif %}
+</pre>
+        </div>
+        <div class="legend">
+          Beispiele: „Wie warm ist es im Bad?“, „Wie ist die Temperatur im Schlafzimmer?“,
+          „Wie kalt ist es in der Küche?“. Der Raum muss als <b>Bereich</b> angelegt sein und der
+          Sensor diesem Bereich zugeordnet und für Assist freigegeben sein.
+        </div>
+      </div>
+
+      <div class="example hidden" id="ex-react" role="tabpanel">
+        <p><b>Rückfrage mit 👍/👎:</b> Home Assistant fragt per WhatsApp nach, du antwortest einfach mit
+          einer Reaktion (Nachricht lange drücken → 👍 oder 👎). Hier: Wäsche fertig → „Trockner starten?“.</p>
+        <div class="codebox">
+          <button class="copy" data-copy="code-react">Kopieren</button>
+<pre id="code-react">alias: "WhatsApp: Rückfrage mit 👍/👎"
+description: "Fragt per WhatsApp nach und handelt je nach Reaktion. Kommt 30 Minuten keine Antwort, passiert nichts."
+mode: single
+triggers:
+  - trigger: numeric_state
+    entity_id: <mark>sensor.waschmaschine_leistung</mark>
+    below: 5
+    for:
+      minutes: 3
+actions:
+  - action: fluesterpost.send_message
+    data:
+      to: "<mark>491711234567</mark>"
+      message: "Die Wäsche ist fertig. Soll ich den Trockner starten? Antworte mit 👍 oder 👎."
+    response_variable: gesendet
+  - wait_for_trigger:
+      - trigger: event
+        event_type: fluesterpost_reaction_received
+        event_data:
+          message_id: "{{ gesendet.message_id }}"
+    timeout:
+      minutes: 30
+    continue_on_timeout: false
+  - if:
+      - condition: template
+        value_template: "{{ wait.trigger.event.data.emoji == '👍' }}"
+    then:
+      - action: switch.turn_on
+        target:
+          entity_id: <mark>switch.trockner</mark>
+      - action: fluesterpost.send_message
+        data:
+          to: "{{ wait.trigger.event.data.sender }}"
+          message: "Okay, der Trockner läuft."
+</pre>
+        </div>
+        <div class="legend">
+          <code>sensor.waschmaschine_leistung</code>: Leistungs-Sensor (Watt) · <code>491711234567</code>: deine Nummer ·
+          <code>switch.trockner</code>: was bei 👍 passieren soll.<br>
+          Wichtig: Für Rückfragen <b>fluesterpost.send_message</b> verwenden (nicht notify), denn nur diese
+          Aktion liefert die Nachrichten-ID zurück, auf die gewartet wird. Gezählt werden nur
+          <b>erlaubte Absender</b>.
+        </div>
+        <p style="margin-top:14px"><b>Selbst mit 👍 quittieren:</b> In jeder Automation, die auf eine Nachricht
+          reagiert (z. B. „Licht aus“), kannst du statt einer Antwort einen Daumen setzen:</p>
+        <div class="codebox">
+<pre>  - action: fluesterpost.react
+    data:
+      message_id: "{{ trigger.event.data.message_id }}"
+      emoji: "👍"
+</pre>
+        </div>
+        <div class="legend">
+          Reaktionen gehen auf die letzten 500 Nachrichten seit dem letzten Start des Add-ons.
+          In jeder Reaktion stehen <code>message_id</code>, <code>emoji</code>, <code>sender</code>,
+          <code>removed</code> (Reaktion zurückgenommen) und <code>target_from_me</code>
+          (Reaktion auf eine Nachricht von Home Assistant).
+        </div>
+      </div>
+
+      <h2 style="margin:18px 0 8px">So fügst du eine Vorlage ein</h2>
+      <ol style="font-size:14px; padding-left:20px; margin:0">
+        <li><b>Einstellungen → Automationen &amp; Szenen → Automation erstellen → Neue Automation erstellen</b></li>
+        <li>Oben rechts <b>⋮ → In YAML bearbeiten</b></li>
+        <li>Alles markieren, löschen und die kopierte Vorlage einfügen</li>
+        <li>Die <mark>markierten Stellen</mark> anpassen und <b>Speichern</b></li>
+      </ol>
+    </section>
+
+    <section class="card wide">
+      <h2>Abmelden / neu koppeln</h2>
+      <p class="muted" style="margin:0 0 10px">
+        Trennt dieses Gerät von WhatsApp und löscht die gespeicherte Sitzung.
+        Danach erscheint ein neuer QR-Code, z. B. für eine andere Nummer.
+      </p>
+      <button class="danger" id="logout">Abmelden und neu koppeln</button>
+      <div class="msg" id="logout-msg"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const STATUS = {
+    starting: ['Startet …', ''],
+    connecting: ['Verbinde …', 'warn'],
+    qr: ['Wartet auf QR-Scan', 'warn'],
+    connected: ['Verbunden', 'ok'],
+    disconnected: ['Getrennt, neuer Versuch läuft', 'bad'],
+    logged_out: ['Abgemeldet, neuer QR-Code folgt', 'bad'],
+  };
+
+  async function api(path, options = {}) {
+    const res = await fetch(path, {
+      ...options,
+      headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+    });
+    let data = null;
+    try { data = await res.json(); } catch { /* kein JSON */ }
+    if (!res.ok) throw new Error((data && data.error) || `HTTP ${res.status}`);
+    return data;
+  }
+
+  function setMsg(el, text, kind) {
+    el.textContent = text;
+    el.className = 'msg' + (kind ? ' ' + kind : '');
+  }
+
+  let lastQrState = null;
+  async function refreshStatus() {
+    try {
+      const s = await api('api/status');
+      const [text, kind] = STATUS[s.status] || [s.status, ''];
+      $('status-text').textContent = text;
+      $('dot').className = 'dot ' + kind;
+      $('d-number').textContent = s.number ? '+' + s.number : '–';
+      $('d-name').textContent = s.name || '–';
+      $('d-webhook').textContent = s.webhook_url
+        ? (s.webhook_source === 'runtime' ? 'gesetzt (von der Integration)' : 'gesetzt (Add-on-Option)')
+        : 'nicht gesetzt';
+      $('d-queue').textContent = String(s.queue_length);
+
+      const showQr = !s.connected && s.has_qr;
+      $('card-qr').classList.toggle('hidden', !showQr);
+      if (showQr) {
+        $('qr-img').src = 'api/qr.png?t=' + Date.now();
+      }
+      if (lastQrState === true && s.connected) {
+        loadGroups();
+      }
+      lastQrState = showQr;
+    } catch {
+      $('status-text').textContent = 'Bridge nicht erreichbar';
+      $('dot').className = 'dot bad';
+    }
+  }
+
+  // API-Schlüssel
+  let keyLoaded = false;
+  async function ensureKey() {
+    if (!keyLoaded) {
+      $('key').value = (await api('api/key')).api_key;
+      keyLoaded = true;
+    }
+  }
+  $('key-toggle').onclick = async () => {
+    await ensureKey();
+    const show = $('key').type === 'password';
+    $('key').type = show ? 'text' : 'password';
+    $('key-toggle').textContent = show ? 'Verbergen' : 'Anzeigen';
+  };
+  $('key-copy').onclick = async () => {
+    await ensureKey();
+    const value = $('key').value;
+    try {
+      await navigator.clipboard.writeText(value);
+      setMsg($('key-msg'), 'Kopiert.', 'ok');
+    } catch {
+      // Fallback, falls die Zwischenablage im HA-Rahmen gesperrt ist
+      const prev = $('key').type;
+      $('key').type = 'text';
+      $('key').select();
+      const ok = document.execCommand && document.execCommand('copy');
+      $('key').type = prev;
+      setMsg($('key-msg'), ok ? 'Kopiert.' : 'Bitte markieren und manuell kopieren.', ok ? 'ok' : 'bad');
+    }
+  };
+
+  // Testnachricht
+  $('t-send').onclick = async () => {
+    const btn = $('t-send');
+    btn.disabled = true;
+    setMsg($('t-res'), 'Sende …');
+    try {
+      await api('api/send-test', {
+        method: 'POST',
+        body: JSON.stringify({ to: $('t-to').value, message: $('t-msg').value }),
+      });
+      setMsg($('t-res'), 'Gesendet ✓', 'ok');
+    } catch (err) {
+      setMsg($('t-res'), err.message, 'bad');
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  // Gruppen
+  async function loadGroups() {
+    setMsg($('g-msg'), 'Lade …');
+    try {
+      const { groups } = await api('api/groups');
+      const body = $('g-body');
+      body.replaceChildren();
+      for (const g of groups) {
+        const tr = document.createElement('tr');
+        const name = document.createElement('td');
+        name.textContent = g.name || '(ohne Namen)';
+        const count = document.createElement('td');
+        count.textContent = String(g.participants);
+        const id = document.createElement('td');
+        id.className = 'id';
+        id.textContent = g.id;
+        const act = document.createElement('td');
+        act.className = 'act';
+        const btn = document.createElement('button');
+        btn.textContent = 'Kopieren';
+        btn.onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(g.id);
+            btn.textContent = 'Kopiert ✓';
+          } catch {
+            const range = document.createRange();
+            range.selectNodeContents(id);
+            getSelection().removeAllRanges();
+            getSelection().addRange(range);
+            btn.textContent = 'Markiert';
+          }
+          setTimeout(() => { btn.textContent = 'Kopieren'; }, 2000);
+        };
+        act.append(btn);
+        tr.append(name, count, id, act);
+        body.append(tr);
+      }
+      $('g-table').classList.toggle('hidden', groups.length === 0);
+      setMsg($('g-msg'), groups.length ? '' : 'Keine Gruppen gefunden.');
+    } catch (err) {
+      $('g-table').classList.add('hidden');
+      setMsg($('g-msg'), err.message, 'bad');
+    }
+  }
+  $('g-load').onclick = loadGroups;
+
+  // Assist ein/aus
+  const PRESETS = [...$('assist-preset').options].map((o) => o.value).filter((v) => v !== '__custom__');
+  function currentKeyword() {
+    const preset = $('assist-preset').value;
+    return preset === '__custom__' ? $('assist-keyword').value.trim() : preset;
+  }
+  function updateKeywordUi() {
+    const custom = $('assist-preset').value === '__custom__';
+    $('assist-keyword').classList.toggle('hidden', !custom);
+    const kw = currentKeyword();
+    $('assist-example-kw').textContent = kw || 'Haus';
+    const groupsWithoutKw = $('assist-groups').checked && !kw;
+    $('assist-groups-hint').classList.toggle('warn', groupsWithoutKw);
+  }
+  function showAssist(f) {
+    $('assist-enabled').checked = f.assist_enabled;
+    $('assist-groups').checked = f.assist_groups;
+    $('assist-react').checked = f.assist_react;
+    const kw = f.assist_keyword || '';
+    const isPreset = PRESETS.some((p) => p.toLowerCase() === kw.toLowerCase());
+    $('assist-preset').value = isPreset ? PRESETS.find((p) => p.toLowerCase() === kw.toLowerCase()) : '__custom__';
+    $('assist-keyword').value = isPreset ? '' : kw;
+    $('assist-settings').setAttribute('aria-disabled', String(!f.assist_enabled));
+    $('assist-badge').textContent = f.assist_enabled ? 'an' : 'aus';
+    $('assist-badge').className = 'badge' + (f.assist_enabled ? ' on' : '');
+    updateKeywordUi();
+  }
+  $('assist-preset').onchange = () => {
+    updateKeywordUi();
+    if ($('assist-preset').value === '__custom__') $('assist-keyword').focus();
+  };
+  $('assist-keyword').oninput = updateKeywordUi;
+  async function saveAssist(changes, okText) {
+    try {
+      const f = await api('api/features', { method: 'PUT', body: JSON.stringify(changes) });
+      showAssist(f);
+      setMsg($('assist-msg'), okText, 'ok');
+    } catch (err) {
+      setMsg($('assist-msg'), err.message, 'bad');
+      api('api/features').then(showAssist).catch(() => {});
+    }
+  }
+  $('assist-enabled').onchange = (e) => saveAssist(
+    { assist_enabled: e.target.checked, assist_keyword: currentKeyword() },
+    e.target.checked ? 'Assist ist eingeschaltet.' : 'Assist ist ausgeschaltet.',
+  );
+  $('assist-groups').onchange = (e) => saveAssist(
+    { assist_groups: e.target.checked },
+    e.target.checked
+      ? (currentKeyword() ? 'Assist antwortet jetzt auch in Gruppen.' : 'Gespeichert. Für Gruppen bitte noch ein Stichwort wählen.')
+      : 'Assist antwortet nicht mehr in Gruppen.',
+  );
+  $('assist-react').onchange = (e) => saveAssist(
+    { assist_react: e.target.checked },
+    e.target.checked ? 'Erledigte Befehle werden mit 👍 bestätigt.' : 'Assist antwortet wieder mit Text.',
+  );
+  $('assist-save').onclick = () => {
+    if ($('assist-preset').value === '__custom__' && !currentKeyword()) {
+      setMsg($('assist-msg'), 'Bitte ein eigenes Stichwort eingeben.', 'bad');
+      return;
+    }
+    saveAssist({ assist_keyword: currentKeyword() }, currentKeyword() ? 'Stichwort gespeichert.' : 'Ohne Stichwort gespeichert.');
+  };
+  api('api/features').then(showAssist).catch(() => {});
+
+  // Beispiel-Automationen: Tabs
+  document.querySelectorAll('[data-tab]').forEach((tab) => {
+    tab.onclick = () => {
+      document.querySelectorAll('[data-tab]').forEach((t) => {
+        const active = t === tab;
+        t.setAttribute('aria-selected', String(active));
+        $(t.dataset.tab).classList.toggle('hidden', !active);
+      });
+    };
+  });
+
+  // Beispiel-Automationen: Kopieren (textContent = ohne Markierungen)
+  document.querySelectorAll('[data-copy]').forEach((btn) => {
+    btn.onclick = async () => {
+      const pre = $(btn.dataset.copy);
+      try {
+        await navigator.clipboard.writeText(pre.textContent);
+        btn.textContent = 'Kopiert ✓';
+      } catch {
+        // Fallback, falls die Zwischenablage im HA-Rahmen gesperrt ist
+        const range = document.createRange();
+        range.selectNodeContents(pre);
+        getSelection().removeAllRanges();
+        getSelection().addRange(range);
+        const ok = document.execCommand && document.execCommand('copy');
+        btn.textContent = ok ? 'Kopiert ✓' : 'Markiert – Strg+C';
+      }
+      setTimeout(() => { btn.textContent = 'Kopieren'; }, 2500);
+    };
+  });
+
+  // Abmelden
+  $('logout').onclick = async () => {
+    if (!confirm('Wirklich abmelden? Danach muss der QR-Code neu gescannt werden.')) return;
+    $('logout').disabled = true;
+    try {
+      await api('api/logout', { method: 'POST' });
+      setMsg($('logout-msg'), 'Abgemeldet. Der neue QR-Code erscheint gleich oben.', 'ok');
+      $('g-table').classList.add('hidden');
+    } catch (err) {
+      setMsg($('logout-msg'), err.message, 'bad');
+    } finally {
+      $('logout').disabled = false;
+      refreshStatus();
+    }
+  };
+
+  refreshStatus();
+  setInterval(refreshStatus, 3000);
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+# Änderungen
+
+## 0.5.0 (Add-on) / 0.4.0 (Integration) – erste Veröffentlichung
+
+**Add-on „Flüsterpost Bridge“**
+- WhatsApp-Verbindung per QR-Code (Baileys 7), Sitzung bleibt über Neustarts erhalten
+- Automatischer Wiederaufbau der Verbindung; bei Abmeldung neuer QR-Code
+- REST-API mit API-Schlüssel: Senden an Nummern und Gruppen, Medien, Reaktionen, Gruppenliste
+- Sende-Bremse (1 Nachricht pro Sekunde, Warteschlange)
+- Weiterleitung von Nachrichten, Reaktionen und Statusänderungen an Home Assistant
+- Seite in der Seitenleiste: Status, QR-Code, API-Schlüssel, Testnachricht, Gruppen,
+  Assist-Einstellungen, Beispiel-Automationen
+- Zeitstempel im Protokoll in Ortszeit
+
+**Integration „Flüsterpost“**
+- Einrichtung über die Oberfläche, Webhook wird automatisch eingerichtet
+- Empfänger (Nummer oder Gruppe) mit eigener Benachrichtigungs-Entität
+- Aktionen `send_message`, `send_group_message`, `send_media`, `react`
+- Ereignisse `fluesterpost_message_received` und `fluesterpost_reaction_received`, nur von erlaubten Absendern
+- Assist per WhatsApp (optional): Stichwort, Gruppen, 👍-Quittung
+- Sensor „Status“, Binärsensor „WhatsApp verbunden“, Reparatur-Meldungen
+- Blueprint „Flüsterpost: WhatsApp getrennt“ (Push aufs Handy)
+- Deutsch und Englisch
+- Eigenes Symbol und Logo (Add-on und Integration, auch für den Dunkelmodus)

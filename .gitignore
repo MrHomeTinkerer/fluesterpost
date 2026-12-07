@@ -1,0 +1,29 @@
+# Abhängigkeiten
+node_modules/
+
+# WhatsApp-Session und Laufzeitdaten (niemals committen!)
+session/
+data/
+auth_info*/
+*.session.json
+
+# Geheimnisse
+.env
+.env.*
+secrets.yaml
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.venv/
+
+# Sonstiges
+*.log
+.DS_Store
+
+# Lokale Entwicklungsnotizen (enthalten Details aus dem eigenen Zuhause) – nicht veröffentlichen
+FORTSCHRITT.md
+CLAUDE.md
+Fluesterpost-Anleitung.md

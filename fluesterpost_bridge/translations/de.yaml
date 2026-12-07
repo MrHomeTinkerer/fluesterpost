@@ -1,0 +1,16 @@
+configuration:
+  api_key:
+    name: "API-Schlüssel"
+    description: >-
+      Schlüssel für den Zugriff auf die Bridge. Leer lassen, dann wird beim ersten
+      Start ein zufälliger Schlüssel erzeugt und im Protokoll angezeigt.
+  webhook_url:
+    name: "Webhook-URL"
+    description: >-
+      Optional. Wohin eingehende Nachrichten geschickt werden. Normalerweise trägt
+      die Flüsterpost-Integration diese URL selbst ein.
+  log_level:
+    name: "Protokollstufe"
+    description: "Wie ausführlich das Protokoll ist. Standard: info"
+network:
+  8099/tcp: "REST-API (nur für Tests von außen nötig)"
