@@ -1,0 +1,30 @@
+alias: "Assist: Temperature in a room"
+description: "Answers “How warm is it in the …?” using the temperature sensors of the area (also via WhatsApp)."
+mode: parallel
+triggers:
+  - trigger: conversation
+    command:
+      - "How warm is it in [the] {area}"
+      - "How cold is it in [the] {area}"
+      - "What is the temperature in [the] {area}"
+      - "What's the temperature in [the] {area}"
+actions:
+  - variables:
+      area_text: "{{ trigger.slots.area }}"
+      area: "{{ area_id(area_text) }}"
+      readings: >-
+        {{ area_entities(area)
+           | select('match', 'sensor\.')
+           | select('is_state_attr', 'device_class', 'temperature')
+           | select('has_value')
+           | map('states') | map('float') | list
+           if area else [] }}
+  - set_conversation_response: >-
+      {% if not area %}
+        I don't know the area {{ area_text }}.
+      {% elif readings | count == 0 %}
+        I couldn't find a temperature sensor in the {{ area_name(area) }}.
+      {% else %}
+        It is {{ (readings | sum / readings | count) | round(1) }} degrees
+        in the {{ area_name(area) }}.
+      {% endif %}

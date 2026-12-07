@@ -100,6 +100,11 @@ def build_reaction_event_data(data: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def is_german(language: str | None) -> bool:
+    """Sprachregel: Deutsch nur bei „de…“, alles andere wird Englisch."""
+    return (language or "").strip().lower().startswith("de")
+
+
 def format_message(message: str, title: str | None) -> str:
     """Titel fett (WhatsApp-Formatierung) vor die Nachricht setzen."""
     if title:

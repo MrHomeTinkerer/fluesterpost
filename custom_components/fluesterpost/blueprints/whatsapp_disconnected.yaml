@@ -1,0 +1,91 @@
+blueprint:
+  name: "Flüsterpost: WhatsApp disconnected"
+  description: >-
+    Sends a push notification through the Home Assistant app when Flüsterpost is no
+    longer connected to WhatsApp, e.g. because the login expired or the Flüsterpost
+    Bridge app is not running. Optionally also when the connection is back.
+  domain: automation
+  author: Flüsterpost
+  input:
+    connection_sensor:
+      name: Connection sensor
+      description: The “WhatsApp connected” sensor of Flüsterpost.
+      selector:
+        entity:
+          filter:
+            - integration: fluesterpost
+              domain: binary_sensor
+    notify_device:
+      name: Device for the notification
+      description: A phone or tablet with the official Home Assistant app.
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+    delay:
+      name: Delay
+      description: >-
+        How long the connection must be down before you are notified.
+        Short interruptions are ignored this way.
+      default:
+        minutes: 5
+      selector:
+        duration:
+    notify_reconnect:
+      name: Also notify when the connection is back
+      default: false
+      selector:
+        boolean:
+
+mode: single
+
+triggers:
+  - trigger: state
+    entity_id: !input connection_sensor
+    to: "off"
+    for: !input delay
+    id: getrennt
+  - trigger: state
+    entity_id: !input connection_sensor
+    from: "off"
+    to: "on"
+    id: verbunden
+
+variables:
+  notify_reconnect: !input notify_reconnect
+  delay: !input delay
+  delay_seconds: >-
+    {{ (delay.hours | default(0) | int) * 3600
+       + (delay.minutes | default(0) | int) * 60
+       + (delay.seconds | default(0) | int) }}
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: getrennt
+        sequence:
+          - alias: "Push: WhatsApp disconnected"
+            domain: mobile_app
+            type: notify
+            device_id: !input notify_device
+            title: "WhatsApp disconnected"
+            message: >-
+              Flüsterpost is no longer connected to WhatsApp. Open the Flüsterpost page in
+              Home Assistant and scan the QR code again if needed.
+      - conditions:
+          - condition: trigger
+            id: verbunden
+          # Only notify if a “disconnected” notification was really sent before
+          - condition: template
+            value_template: >-
+              {{ notify_reconnect and
+                 (as_timestamp(trigger.to_state.last_changed)
+                  - as_timestamp(trigger.from_state.last_changed)) >= delay_seconds }}
+        sequence:
+          - alias: "Push: WhatsApp connected again"
+            domain: mobile_app
+            type: notify
+            device_id: !input notify_device
+            title: "WhatsApp connected"
+            message: "Flüsterpost is connected to WhatsApp again. ✅"

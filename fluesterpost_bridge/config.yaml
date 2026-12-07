@@ -1,7 +1,7 @@
 name: "Flüsterpost Bridge"
-version: "0.5.0"
+version: "0.6.0"
 slug: fluesterpost_bridge
-description: "Selbst gehostete WhatsApp-Anbindung für Home Assistant (Baileys)"
+description: "WhatsApp für Home Assistant, selbst gehostet · Self-hosted WhatsApp for Home Assistant"
 url: "https://github.com/MrHomeTinkerer/fluesterpost"
 arch:
   - aarch64

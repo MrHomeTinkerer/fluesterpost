@@ -30,6 +30,16 @@ async def test_status_and_api_key_header(
     aioclient_mock.get(f"{BASE}/status", json={"connected": True, "status": "connected"})
     assert (await client.async_get_status())["status"] == "connected"
     assert aioclient_mock.mock_calls[0][3]["X-Api-Key"] == "key"
+    # Ohne Sprachangabe Englisch
+    assert aioclient_mock.mock_calls[0][3]["X-Language"] == "en"
+
+
+async def test_language_header(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -> None:
+    """Die Sprache von Home Assistant geht an die Bridge (für deutsche/englische Meldungen)."""
+    aioclient_mock.get(f"{BASE}/status", json={})
+    client = FluesterpostClient(async_get_clientsession(hass), "bridge", 8099, "key", language="de")
+    await client.async_get_status()
+    assert aioclient_mock.mock_calls[0][3]["X-Language"] == "de"
 
 
 async def test_invalid_auth(

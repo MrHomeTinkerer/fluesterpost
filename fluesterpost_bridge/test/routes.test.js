@@ -233,3 +233,18 @@ test('POST /react', async () => {
   wa.status = 'disconnected';
   assert.equal((await call('POST', '/react', { message_id: 'ABC' })).status, 503);
 });
+
+test('Fehlermeldungen in der Sprache der Anfrage (Deutsch, sonst Englisch)', async () => {
+  wa.status = 'disconnected';
+  const body = JSON.stringify({ to: '491711234567', message: 'x' });
+  const ask = async (headers) =>
+    (await (await fetch(`${base}/send`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Api-Key': API_KEY, ...headers }, body })).json()).error;
+  assert.equal(await ask({ 'X-Language': 'de' }), 'WhatsApp ist nicht verbunden');
+  assert.equal(await ask({ 'Accept-Language': 'de-DE,de;q=0.9' }), 'WhatsApp ist nicht verbunden');
+  assert.equal(await ask({ 'X-Language': 'en' }), 'WhatsApp is not connected');
+  assert.equal(await ask({ 'Accept-Language': 'fr-FR' }), 'WhatsApp is not connected');
+  assert.equal(await ask({}), 'WhatsApp is not connected');
+  // Auch feste Meldungen (401)
+  const unauth = await (await fetch(`${base}/status`, { headers: { 'X-Language': 'de' } })).json();
+  assert.equal(unauth.error, 'Ungültiger oder fehlender API-Key');
+});

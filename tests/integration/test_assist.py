@@ -234,6 +234,20 @@ async def test_assist_error_sends_apology(
             json=_body({"enabled": True, "keyword": "", "groups": False}, text="Hallo"),
         )
         await hass.async_block_till_done(wait_background_tasks=True)
+    # Testsystem ist englisch → englische Entschuldigung
+    mock_client["send"].assert_awaited_once_with(
+        "491711111111", "Sorry, Assist is not available right now."
+    )
+    mock_client["send"].reset_mock()
+    hass.config.language = "de"
+    with patch.object(
+        assist_module.conversation, "async_converse", AsyncMock(side_effect=RuntimeError("kaputt"))
+    ):
+        await client.post(
+            f"/api/webhook/{WEBHOOK_ID}",
+            json=_body({"enabled": True, "keyword": "", "groups": False}, text="Hallo"),
+        )
+        await hass.async_block_till_done(wait_background_tasks=True)
     mock_client["send"].assert_awaited_once_with(
         "491711111111", "Entschuldigung, Assist ist gerade nicht erreichbar."
     )

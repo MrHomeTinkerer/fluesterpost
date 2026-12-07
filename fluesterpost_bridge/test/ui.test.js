@@ -124,7 +124,8 @@ test('/api/groups', async () => {
 test('/api/send-test mit Standardtext und Fehlerfällen', async () => {
   const ok = await post('/api/send-test', { to: '+49 171 1234567', message: '' });
   assert.equal(ok.status, 200);
-  assert.deepEqual(wa.sent[0], { jid: '491711234567@s.whatsapp.net', content: { text: 'Test von Flüsterpost 🐸' } });
+  // Ohne Sprachangabe → Englisch (Regel: nur Deutsch bei „de“)
+  assert.deepEqual(wa.sent[0], { jid: '491711234567@s.whatsapp.net', content: { text: 'Test from Flüsterpost 🐸' } });
   assert.equal((await post('/api/send-test', { to: 'abc' })).status, 400);
   wa.status = 'disconnected';
   assert.equal((await post('/api/send-test', { to: '491711234567' })).status, 503);
@@ -172,7 +173,38 @@ test('/api/features: Assist ist standardmäßig aus und lässt sich schalten', a
 test('Skript der Seite ist syntaktisch gültig', async () => {
   const { Script } = await import('node:vm');
   const html = await (await fetch(`${base}/`)).text();
-  const match = html.match(/<script>([\s\S]*)<\/script>/);
-  assert.ok(match, 'kein <script> gefunden');
-  assert.doesNotThrow(() => new Script(match[1]));
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  assert.ok(scripts.length >= 2, 'Spracherkennung und Hauptskript erwartet');
+  for (const code of scripts) assert.doesNotThrow(() => new Script(code));
+});
+
+test('Seite ist zweisprachig und wählt Deutsch nur bei Deutsch', async () => {
+  const html = await (await fetch(`${base}/`)).text();
+  assert.match(html, /<span data-lang="de">Verbindung<\/span><span data-lang="en">Connection<\/span>/);
+  // Spracherkennung: Deutsch nur bei „de…“, sonst Englisch
+  const detect = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const { Script, createContext } = await import('node:vm');
+  const run = (lang, search = '') => {
+    const body = { dataset: {} };
+    const ctx = createContext({
+      URLSearchParams, location: { search }, window: {}, navigator: { languages: [lang], language: lang },
+      document: { body, documentElement: {} },
+    });
+    ctx.window.parent = ctx.window;
+    new Script(detect).runInContext(ctx);
+    return body.dataset.uiLang;
+  };
+  assert.equal(run('de-DE'), 'de');
+  assert.equal(run('en-US'), 'en');
+  assert.equal(run('fr-FR'), 'en');
+  assert.equal(run('nl'), 'en');
+  assert.equal(run('en-US', '?lang=de'), 'de');
+});
+
+test('Standardtext der Testnachricht folgt der Sprache', async () => {
+  const send = (lang) =>
+    fetch(`${base}/api/send-test`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Language': lang }, body: JSON.stringify({ to: '491711234567' }) });
+  await send('de');
+  await send('fr');
+  assert.deepEqual(wa.sent.map((m) => m.content.text), ['Test von Flüsterpost 🐸', 'Test from Flüsterpost 🐸']);
 });

@@ -89,11 +89,39 @@ def _raise_send_error(err: FluesterpostError) -> NoReturn:
     ) from err
 
 
+class FileTooLargeError(Exception):
+    """Datei überschreitet MAX_FILE_BYTES."""
+
+
 def _read_file(path: str) -> bytes:
     file = Path(path)
     if file.stat().st_size > MAX_FILE_BYTES:
-        raise ValueError("Datei ist größer als 50 MB")
+        raise FileTooLargeError
     return file.read_bytes()
+
+
+async def _async_load_file(hass: HomeAssistant, file: str) -> bytes:
+    """Lokale Datei prüfen (Freigabe, Größe) und lesen."""
+    if not hass.config.is_allowed_path(file):
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="file_not_allowed",
+            translation_placeholders={"file": file},
+        )
+    try:
+        return await hass.async_add_executor_job(_read_file, file)
+    except FileTooLargeError as err:
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="file_too_large",
+            translation_placeholders={"file": file},
+        ) from err
+    except OSError as err:
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="file_read_failed",
+            translation_placeholders={"file": file, "error": str(err)},
+        ) from err
 
 
 def async_setup_services(hass: HomeAssistant) -> None:
@@ -138,20 +166,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
         mimetype: str | None = None
         filename = call.data.get(ATTR_FILENAME)
         if file:
-            if not hass.config.is_allowed_path(file):
-                raise ServiceValidationError(
-                    translation_domain=DOMAIN,
-                    translation_key="file_not_allowed",
-                    translation_placeholders={"file": file},
-                )
-            try:
-                content = await hass.async_add_executor_job(_read_file, file)
-            except (OSError, ValueError) as err:
-                raise ServiceValidationError(
-                    translation_domain=DOMAIN,
-                    translation_key="file_read_failed",
-                    translation_placeholders={"file": file, "error": str(err)},
-                ) from err
+            content = await _async_load_file(hass, file)
             mimetype = mimetypes.guess_type(file)[0] or "application/octet-stream"
             filename = filename or Path(file).name
 

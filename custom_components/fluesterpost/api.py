@@ -31,11 +31,23 @@ class InvalidAuth(FluesterpostError):
 class FluesterpostClient:
     """Spricht mit der REST-API der Bridge."""
 
-    def __init__(self, session: aiohttp.ClientSession, host: str, port: int, api_key: str) -> None:
-        """Client mit der aiohttp-Session von Home Assistant."""
+    def __init__(
+        self,
+        session: aiohttp.ClientSession,
+        host: str,
+        port: int,
+        api_key: str,
+        *,
+        language: str | None = None,
+    ) -> None:
+        """Client mit der aiohttp-Session von Home Assistant.
+
+        Die Sprache (z. B. hass.config.language) geht als X-Language mit, damit die Bridge
+        Fehlermeldungen auf Deutsch oder – bei allen anderen Sprachen – auf Englisch liefert.
+        """
         self._session = session
         self._base = f"http://{host}:{port}"
-        self._headers = {"X-Api-Key": api_key}
+        self._headers = {"X-Api-Key": api_key, "X-Language": language or "en"}
 
     async def _request(
         self,

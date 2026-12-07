@@ -1,0 +1,16 @@
+alias: "WhatsApp: Washing machine done"
+description: "Sends a WhatsApp message when the washing machine has used almost no power for 3 minutes."
+mode: single
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.washing_machine_power
+    below: 5
+    for:
+      minutes: 3
+actions:
+  - action: notify.send_message
+    target:
+      entity_id: notify.whatsapp_me
+    data:
+      title: "Washing machine"
+      message: "The laundry is done! 🧺"

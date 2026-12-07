@@ -1,0 +1,17 @@
+alias: "WhatsApp: Lights off by message"
+description: "Turns the light off when an allowed sender writes “lights off”, and replies."
+mode: single
+triggers:
+  - trigger: event
+    event_type: fluesterpost_message_received
+conditions:
+  - condition: template
+    value_template: "{{ trigger.event.data.text | trim | lower == 'lights off' }}"
+actions:
+  - action: light.turn_off
+    target:
+      entity_id: light.living_room
+  - action: fluesterpost.send_message
+    data:
+      to: "{{ trigger.event.data.sender }}"
+      message: "Done, the lights are off. 💡"

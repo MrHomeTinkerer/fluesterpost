@@ -14,8 +14,9 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
 from .api import FluesterpostClient, FluesterpostError, InvalidAuth
-from .const import BLUEPRINT_FILE, CONF_WEBHOOK_ID, DOMAIN
+from .const import BLUEPRINT_FILES, CONF_WEBHOOK_ID, DOMAIN
 from .coordinator import FluesterpostConfigEntry, FluesterpostCoordinator, FluesterpostData
+from .helpers import is_german
 from .services import async_setup_services
 from .webhook import async_register_webhook, build_webhook_url
 
@@ -37,11 +38,12 @@ def _install_blueprint(src: Path, dst: Path) -> bool:
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Aktionen registrieren und Blueprint bereitstellen (einmalig für die Integration)."""
-    src = Path(__file__).parent / "blueprints" / BLUEPRINT_FILE
-    dst = Path(hass.config.path("blueprints", "automation", DOMAIN, BLUEPRINT_FILE))
+    name = BLUEPRINT_FILES["de" if is_german(hass.config.language) else "en"]
+    src = Path(__file__).parent / "blueprints" / name
+    dst = Path(hass.config.path("blueprints", "automation", DOMAIN, name))
     try:
         if await hass.async_add_executor_job(_install_blueprint, src, dst):
-            _LOGGER.info("Blueprint „WhatsApp getrennt“ angelegt: %s", dst)
+            _LOGGER.info("Blueprint angelegt: %s", dst)
     except OSError as err:
         _LOGGER.warning("Blueprint konnte nicht angelegt werden: %s", err)
 
@@ -56,6 +58,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: FluesterpostConfigEntry)
         entry.data[CONF_HOST],
         entry.data[CONF_PORT],
         entry.data[CONF_API_KEY],
+        language=hass.config.language,
     )
     webhook_id: str = entry.data[CONF_WEBHOOK_ID]
     webhook_url = build_webhook_url(hass, webhook_id)
@@ -114,6 +117,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: FluesterpostConfigEntry
         entry.data[CONF_HOST],
         entry.data[CONF_PORT],
         entry.data[CONF_API_KEY],
+        language=hass.config.language,
     )
     try:
         await client.async_set_webhook(None)

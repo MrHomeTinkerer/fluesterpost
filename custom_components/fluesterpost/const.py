@@ -56,4 +56,5 @@ ISSUE_DELAY: Final = timedelta(minutes=5)
 INGRESS_PATH: Final = "/hassio/ingress/local_fluesterpost_bridge"
 
 # Blueprint, den die Integration beim Start anlegt (falls noch nicht vorhanden)
-BLUEPRINT_FILE: Final = "whatsapp_getrennt.yaml"
+# Je nach Sprache von Home Assistant: Deutsch nur bei „de…“, sonst Englisch
+BLUEPRINT_FILES: Final = {"de": "whatsapp_getrennt.yaml", "en": "whatsapp_disconnected.yaml"}

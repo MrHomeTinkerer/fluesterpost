@@ -2,8 +2,8 @@ blueprint:
   name: "Flüsterpost: WhatsApp getrennt"
   description: >-
     Schickt eine Push-Nachricht über die Home-Assistant-App, wenn Flüsterpost nicht
-    mehr mit WhatsApp verbunden ist, z. B. weil die Anmeldung abgelaufen ist oder das
-    Add-on nicht läuft. Auf Wunsch auch, wenn die Verbindung wieder steht.
+    mehr mit WhatsApp verbunden ist, z. B. weil die Anmeldung abgelaufen ist oder die
+    App Flüsterpost Bridge nicht läuft. Auf Wunsch auch, wenn die Verbindung wieder steht.
   domain: automation
   author: Flüsterpost
   input:

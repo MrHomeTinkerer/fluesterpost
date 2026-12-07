@@ -1,5 +1,16 @@
 # Änderungen
 
+## 0.6.0 (App) / 0.5.0 (Integration) – Englisch
+
+- **Deutsch und Englisch:** Ist Home Assistant auf Deutsch eingestellt, ist alles auf Deutsch, bei jeder
+  anderen Sprache auf Englisch. Betrifft die Seite in der Seitenleiste (nach Sprache des HA-Profils),
+  Fehlermeldungen der Bridge, den Blueprint, die Assist-Ersatzantwort und die Gerätemodelle.
+- Beispiel-Automationen auf Deutsch (`examples/de/`) und Englisch (`examples/en/`), auch in der Seitenleiste
+- Englische README (`README.en.md`), zweisprachige App-Doku und -Beschreibung
+- Neue Begriffe von Home Assistant 2026.12: **App** statt Add-on, **Marketplace** statt HACS
+- Eigene Meldung, wenn eine Datei für `send_media` größer als 50 MB ist
+
+
 ## 0.5.0 (Add-on) / 0.4.0 (Integration) – erste Veröffentlichung
 
 **Add-on „Flüsterpost Bridge“**

@@ -7,9 +7,14 @@ import QRCode from 'qrcode';
 
 import { isValidWebhookUrl } from './config.js';
 import { HttpError, ValidationError } from './errors.js';
+import { languageOf, localize, t } from './i18n.js';
+
+/** Kurzform: Meldung in der Sprache der Anfrage. */
+const say = (req, de, en) => localize({ de, en }, languageOf(req));
 import { toGroupJid } from './whatsapp.js';
 
 const MAX_MEDIA_BYTES = 50 * 1024 * 1024;
+const TOO_LARGE = t('Datei ist größer als 50 MB', 'File is larger than 50 MB');
 
 function safeEqual(a, b) {
   const ha = crypto.createHash('sha256').update(String(a)).digest();
@@ -19,7 +24,7 @@ function safeEqual(a, b) {
 
 function requireText(value, field) {
   if (typeof value !== 'string' || !value.trim()) {
-    throw new ValidationError(`Feld "${field}" fehlt oder ist leer`);
+    throw new ValidationError(t(`Feld "${field}" fehlt oder ist leer`, `Field "${field}" is missing or empty`));
   }
   return value;
 }
@@ -37,8 +42,8 @@ function guessFilename(url, mimetype) {
 
 /** Lädt das Medium aus URL oder Base64 und liefert Buffer, MIME-Typ und Dateiname. */
 export async function loadMedia({ url, base64, mimetype, filename }, { fetchImpl = fetch } = {}) {
-  if (url && base64) throw new ValidationError('Bitte entweder "url" oder "base64" angeben, nicht beides');
-  if (!url && !base64) throw new ValidationError('Feld "url" oder "base64" fehlt');
+  if (url && base64) throw new ValidationError(t('Bitte entweder "url" oder "base64" angeben, nicht beides', 'Please provide either "url" or "base64", not both'));
+  if (!url && !base64) throw new ValidationError(t('Feld "url" oder "base64" fehlt', 'Field "url" or "base64" is missing'));
 
   if (base64) {
     let data = String(base64);
@@ -47,10 +52,10 @@ export async function loadMedia({ url, base64, mimetype, filename }, { fetchImpl
       mimetype = mimetype || m[1];
       data = m[2];
     }
-    if (!mimetype) throw new ValidationError('Bei "base64" ist "mimetype" erforderlich');
+    if (!mimetype) throw new ValidationError(t('Bei "base64" ist "mimetype" erforderlich', '"mimetype" is required with "base64"'));
     const buffer = Buffer.from(data, 'base64');
-    if (!buffer.length) throw new ValidationError('"base64" enthält keine Daten');
-    if (buffer.length > MAX_MEDIA_BYTES) throw new ValidationError('Datei ist größer als 50 MB');
+    if (!buffer.length) throw new ValidationError(t('"base64" enthält keine Daten', '"base64" contains no data'));
+    if (buffer.length > MAX_MEDIA_BYTES) throw new ValidationError(TOO_LARGE);
     return { buffer, mimetype, filename: filename || guessFilename('', mimetype) };
   }
 
@@ -58,24 +63,32 @@ export async function loadMedia({ url, base64, mimetype, filename }, { fetchImpl
   try {
     parsed = new URL(url);
   } catch {
-    throw new ValidationError(`Ungültige URL "${url}"`);
+    throw new ValidationError(t(`Ungültige URL "${url}"`, `Invalid URL "${url}"`));
   }
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-    throw new ValidationError('Nur http- und https-URLs sind erlaubt');
+    throw new ValidationError(t('Nur http- und https-URLs sind erlaubt', 'Only http and https URLs are allowed'));
   }
   let res;
   try {
     res = await fetchImpl(parsed, { signal: AbortSignal.timeout(30000) });
   } catch (err) {
-    throw new HttpError(502, `Datei konnte nicht geladen werden: ${err.message}`, 'media_download_failed');
+    throw new HttpError(
+      502,
+      t(`Datei konnte nicht geladen werden: ${err.message}`, `Could not download the file: ${err.message}`),
+      'media_download_failed',
+    );
   }
   if (!res.ok) {
-    throw new HttpError(502, `Datei konnte nicht geladen werden (HTTP ${res.status})`, 'media_download_failed');
+    throw new HttpError(
+      502,
+      t(`Datei konnte nicht geladen werden (HTTP ${res.status})`, `Could not download the file (HTTP ${res.status})`),
+      'media_download_failed',
+    );
   }
   const length = Number(res.headers.get('content-length') || 0);
-  if (length > MAX_MEDIA_BYTES) throw new ValidationError('Datei ist größer als 50 MB');
+  if (length > MAX_MEDIA_BYTES) throw new ValidationError(TOO_LARGE);
   const buffer = Buffer.from(await res.arrayBuffer());
-  if (buffer.length > MAX_MEDIA_BYTES) throw new ValidationError('Datei ist größer als 50 MB');
+  if (buffer.length > MAX_MEDIA_BYTES) throw new ValidationError(TOO_LARGE);
   const type = mimetype || res.headers.get('content-type')?.split(';')[0] || 'application/octet-stream';
   return { buffer, mimetype: type, filename: filename || guessFilename(url, type) };
 }
@@ -102,7 +115,9 @@ export function createApp({ wa, apiKey, queue, settings, logger, fetchImpl = fet
     let provided = req.get('X-Api-Key');
     if (!provided && req.method === 'GET' && req.path === '/qr') provided = req.query.api_key;
     if (!provided || !safeEqual(provided, apiKey)) {
-      return res.status(401).json({ success: false, error: 'Ungültiger oder fehlender API-Key', code: 'unauthorized' });
+      return res
+        .status(401)
+        .json({ success: false, error: say(req, 'Ungültiger oder fehlender API-Key', 'Invalid or missing API key'), code: 'unauthorized' });
     }
     return next();
   });
@@ -121,10 +136,18 @@ export function createApp({ wa, apiKey, queue, settings, logger, fetchImpl = fet
 
   app.get('/qr', async (req, res) => {
     if (wa.connected) {
-      return res.status(409).json({ success: false, error: 'Bereits verbunden, kein QR-Code nötig', code: 'already_connected' });
+      return res.status(409).json({
+        success: false,
+        error: say(req, 'Bereits verbunden, kein QR-Code nötig', 'Already connected, no QR code needed'),
+        code: 'already_connected',
+      });
     }
     if (!wa.qr) {
-      return res.status(404).json({ success: false, error: 'Noch kein QR-Code vorhanden, bitte kurz warten', code: 'no_qr' });
+      return res.status(404).json({
+        success: false,
+        error: say(req, 'Noch kein QR-Code vorhanden, bitte kurz warten', 'No QR code yet, please wait a moment'),
+        code: 'no_qr',
+      });
     }
     const png = await QRCode.toBuffer(wa.qr, { type: 'png', width: 400, margin: 2 });
     res.set('Cache-Control', 'no-store');
@@ -152,7 +175,9 @@ export function createApp({ wa, apiKey, queue, settings, logger, fetchImpl = fet
   app.post('/send/media', async (req, res) => {
     const { to, group_id: groupId, url, base64, mimetype, filename, caption } = req.body || {};
     if ((to && groupId) || (!to && !groupId)) {
-      throw new ValidationError('Bitte genau eines der Felder "to" oder "group_id" angeben');
+      throw new ValidationError(
+        t('Bitte genau eines der Felder "to" oder "group_id" angeben', 'Please provide exactly one of "to" or "group_id"'),
+      );
     }
     const groupJid = groupId ? toGroupJid(groupId) : null;
     const media = await loadMedia({ url, base64, mimetype, filename }, { fetchImpl });
@@ -180,30 +205,34 @@ export function createApp({ wa, apiKey, queue, settings, logger, fetchImpl = fet
 
   app.put('/webhook', (req, res) => {
     const { url } = req.body || {};
-    if (url && !isValidWebhookUrl(url)) throw new ValidationError(`Ungültige Webhook-URL "${url}"`);
+    if (url && !isValidWebhookUrl(url)) {
+      throw new ValidationError(t(`Ungültige Webhook-URL "${url}"`, `Invalid webhook URL "${url}"`));
+    }
     settings.setWebhookUrl(url || null);
     logger.info({ source: settings.webhookSource }, url ? 'Webhook-URL gesetzt' : 'Webhook-URL zurückgesetzt');
     res.json({ success: true, url: settings.webhookUrl, source: settings.webhookSource });
   });
 
   app.use((req, res) => {
-    res.status(404).json({ success: false, error: 'Unbekannter Endpunkt', code: 'not_found' });
+    res.status(404).json({ success: false, error: say(req, 'Unbekannter Endpunkt', 'Unknown endpoint'), code: 'not_found' });
   });
 
   // Express 5 leitet Fehler aus async-Handlern automatisch hierher.
   // Fehler-Handler: Express erkennt ihn an den 4 Parametern (next wird nicht genutzt).
   app.use((err, req, res, next) => {
     if (err instanceof HttpError) {
-      return res.status(err.status).json({ success: false, error: err.message, code: err.code });
+      return res.status(err.status).json({ success: false, error: err.text(languageOf(req)), code: err.code });
     }
     if (err.type === 'entity.parse.failed') {
-      return res.status(400).json({ success: false, error: 'Ungültiges JSON', code: 'invalid_json' });
+      return res.status(400).json({ success: false, error: say(req, 'Ungültiges JSON', 'Invalid JSON'), code: 'invalid_json' });
     }
     if (err.type === 'entity.too.large') {
-      return res.status(413).json({ success: false, error: 'Anfrage zu groß', code: 'too_large' });
+      return res.status(413).json({ success: false, error: say(req, 'Anfrage zu groß', 'Request too large'), code: 'too_large' });
     }
     logger.error({ err }, 'Unerwarteter Fehler');
-    return res.status(500).json({ success: false, error: err.message || 'Interner Fehler', code: 'internal_error' });
+    return res
+      .status(500)
+      .json({ success: false, error: err.message || say(req, 'Interner Fehler', 'Internal error'), code: 'internal_error' });
   });
 
   return app;

@@ -77,6 +77,7 @@ async def _async_validate(hass, data: dict[str, Any]) -> dict[str, str]:
         data[CONF_HOST],
         int(data[CONF_PORT]),
         data[CONF_API_KEY],
+        language=hass.config.language,
     )
     try:
         await client.async_get_status()

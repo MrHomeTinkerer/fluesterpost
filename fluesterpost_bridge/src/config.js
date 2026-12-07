@@ -5,6 +5,9 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { ValidationError } from './errors.js';
+import { t } from './i18n.js';
+
 const LOG_LEVELS = new Set(['trace', 'debug', 'info', 'warn', 'error', 'fatal']);
 
 export function loadConfig(env = process.env) {
@@ -135,20 +138,25 @@ export class Features {
   static validate(input) {
     const out = {};
     if (typeof input.assist_enabled !== 'boolean') {
-      throw new Error('"assist_enabled" muss true oder false sein');
+      throw new ValidationError(t('"assist_enabled" muss true oder false sein', '"assist_enabled" must be true or false'));
     }
     out.assist_enabled = input.assist_enabled;
     const keyword = typeof input.assist_keyword === 'string' ? input.assist_keyword.trim() : '';
     if (keyword.length > MAX_KEYWORD_LENGTH) {
-      throw new Error(`Das Stichwort darf höchstens ${MAX_KEYWORD_LENGTH} Zeichen lang sein`);
+      throw new ValidationError(
+        t(
+          `Das Stichwort darf höchstens ${MAX_KEYWORD_LENGTH} Zeichen lang sein`,
+          `The keyword may be at most ${MAX_KEYWORD_LENGTH} characters long`,
+        ),
+      );
     }
     out.assist_keyword = keyword;
     if (typeof input.assist_groups !== 'boolean') {
-      throw new Error('"assist_groups" muss true oder false sein');
+      throw new ValidationError(t('"assist_groups" muss true oder false sein', '"assist_groups" must be true or false'));
     }
     out.assist_groups = input.assist_groups;
     if (typeof input.assist_react !== 'boolean') {
-      throw new Error('"assist_react" muss true oder false sein');
+      throw new ValidationError(t('"assist_react" muss true oder false sein', '"assist_react" must be true or false'));
     }
     out.assist_react = input.assist_react;
     return out;

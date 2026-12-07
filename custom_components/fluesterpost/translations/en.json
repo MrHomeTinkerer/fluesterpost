@@ -3,16 +3,16 @@
     "step": {
       "user": {
         "title": "Connect Flüsterpost Bridge",
-        "description": "Connect Home Assistant to the Flüsterpost Bridge add-on. The webhook for incoming messages is set up automatically.",
+        "description": "Connect Home Assistant to the Flüsterpost Bridge app. The webhook for incoming messages is set up automatically.",
         "data": {
           "host": "Host",
           "port": "Port",
           "api_key": "API key"
         },
         "data_description": {
-          "host": "Hostname of the Flüsterpost Bridge add-on. Usually local-fluesterpost-bridge.",
+          "host": "Hostname of the Flüsterpost Bridge app. Usually local-fluesterpost-bridge.",
           "port": "Port of the bridge REST API. Usually 8099.",
-          "api_key": "Shown on the Flüsterpost page in the sidebar and in the add-on log."
+          "api_key": "Shown on the Flüsterpost page in the sidebar and in the app log."
         }
       },
       "reconfigure": {
@@ -23,9 +23,9 @@
           "api_key": "API key"
         },
         "data_description": {
-          "host": "Hostname of the Flüsterpost Bridge add-on. Usually local-fluesterpost-bridge.",
+          "host": "Hostname of the Flüsterpost Bridge app. Usually local-fluesterpost-bridge.",
           "port": "Port of the bridge REST API. Usually 8099.",
-          "api_key": "Shown on the Flüsterpost page in the sidebar and in the add-on log."
+          "api_key": "Shown on the Flüsterpost page in the sidebar and in the app log."
         }
       },
       "reauth_confirm": {
@@ -37,7 +37,7 @@
       }
     },
     "error": {
-      "cannot_connect": "Cannot reach the bridge. Is the add-on running?",
+      "cannot_connect": "Cannot reach the bridge. Is the app running?",
       "invalid_auth": "Invalid API key",
       "unknown": "Unexpected error"
     },
@@ -236,6 +236,9 @@
     },
     "update_failed": {
       "message": "Status of the bridge could not be read: {error}"
+    },
+    "file_too_large": {
+      "message": "{file} is larger than 50 MB."
     }
   },
   "issues": {
@@ -245,7 +248,7 @@
     },
     "bridge_unreachable": {
       "title": "Flüsterpost: bridge not reachable",
-      "description": "Home Assistant has not been able to reach the Flüsterpost Bridge add-on for several minutes. Check under **Settings → Add-ons → Flüsterpost Bridge** that the add-on is running, and look at its log. This notice disappears automatically once the bridge is reachable again."
+      "description": "Home Assistant has not been able to reach the Flüsterpost Bridge app for several minutes. Check under **Settings → Apps → Flüsterpost Bridge** that the app is running, and look at its log. This notice disappears automatically once the bridge is reachable again."
     }
   }
 }

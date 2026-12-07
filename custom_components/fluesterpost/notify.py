@@ -22,9 +22,16 @@ from .const import (
     SUBENTRY_RECIPIENT,
 )
 from .coordinator import FluesterpostConfigEntry
-from .helpers import format_message
+from .helpers import format_message, is_german
 
 PARALLEL_UPDATES = 0
+
+
+def _model(language: str | None, *, is_group: bool) -> str:
+    """Gerätemodell in der Sprache von Home Assistant (Deutsch, sonst Englisch)."""
+    if is_german(language):
+        return "WhatsApp-Gruppe" if is_group else "WhatsApp-Kontakt"
+    return "WhatsApp group" if is_group else "WhatsApp contact"
 
 
 async def async_setup_entry(
@@ -40,7 +47,7 @@ async def async_setup_entry(
         if subentry.subentry_type != SUBENTRY_RECIPIENT:
             continue
         async_add_entities(
-            [FluesterpostNotifyEntity(entry, subentry, bridge_device_id)],
+            [FluesterpostNotifyEntity(entry, subentry, bridge_device_id, hass.config.language)],
             config_subentry_id=subentry_id,
         )
 
@@ -58,6 +65,7 @@ class FluesterpostNotifyEntity(NotifyEntity):
         entry: FluesterpostConfigEntry,
         subentry: ConfigSubentry,
         bridge_device_id: str | None,
+        hass_language: str | None = None,
     ) -> None:
         """Entity für einen Empfänger."""
         self._entry = entry
@@ -68,7 +76,7 @@ class FluesterpostNotifyEntity(NotifyEntity):
             identifiers={(DOMAIN, f"{entry.entry_id}_{subentry.subentry_id}")},
             entry_type=dr.DeviceEntryType.SERVICE,
             manufacturer="Flüsterpost",
-            model="WhatsApp-Gruppe" if self._is_group else "WhatsApp-Kontakt",
+            model=_model(hass_language, is_group=self._is_group),
             name=f"WhatsApp {subentry.title}",
             via_device_id=bridge_device_id,
         )

@@ -1,0 +1,34 @@
+alias: "WhatsApp: Question with 👍/👎"
+description: "Asks via WhatsApp and acts on the reaction. If there is no answer within 30 minutes, nothing happens."
+mode: single
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.washing_machine_power
+    below: 5
+    for:
+      minutes: 3
+actions:
+  - action: fluesterpost.send_message
+    data:
+      to: "15551234567"
+      message: "The laundry is done. Shall I start the dryer? Reply with 👍 or 👎."
+    response_variable: sent
+  - wait_for_trigger:
+      - trigger: event
+        event_type: fluesterpost_reaction_received
+        event_data:
+          message_id: "{{ sent.message_id }}"
+    timeout:
+      minutes: 30
+    continue_on_timeout: false
+  - if:
+      - condition: template
+        value_template: "{{ wait.trigger.event.data.emoji == '👍' }}"
+    then:
+      - action: switch.turn_on
+        target:
+          entity_id: switch.dryer
+      - action: fluesterpost.send_message
+        data:
+          to: "{{ wait.trigger.event.data.sender }}"
+          message: "Okay, the dryer is running."

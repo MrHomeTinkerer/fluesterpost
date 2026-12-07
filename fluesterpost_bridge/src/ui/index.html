@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -140,163 +140,219 @@
     color: var(--text);
   }
   .legend.warn { color: var(--warn); }
+  /* Sprache: nur Elemente der aktiven Sprache zeigen */
+  body[data-ui-lang="de"] [data-lang="en"], body[data-ui-lang="en"] [data-lang="de"] { display: none !important; }
 </style>
 </head>
-<body>
+<body data-ui-lang="en">
+<script>
+  // Sprache sofort festlegen (vor dem Anzeigen): Deutsch → Deutsch, alles andere → Englisch.
+  // Quelle: Sprache des angemeldeten HA-Nutzers (Seite läuft im HA-Rahmen, gleicher Ursprung),
+  // sonst Browsersprache. Zum Testen: ?lang=de oder ?lang=en.
+  (function () {
+    let code = new URLSearchParams(location.search).get('lang') || '';
+    if (!code) {
+      try {
+        const ha = window.parent && window.parent !== window
+          ? window.parent.document.querySelector('home-assistant') : null;
+        code = (ha && ha.hass && ((ha.hass.locale && ha.hass.locale.language) || ha.hass.language)) || '';
+      } catch (e) { /* anderer Ursprung → Browsersprache */ }
+    }
+    if (!code) code = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+    const lang = /^de\b/i.test(code) ? 'de' : 'en';
+    document.body.dataset.uiLang = lang;
+    document.documentElement.lang = lang;
+  })();
+</script>
 <main>
   <header>
     <div style="font-size:30px" aria-hidden="true">🐸</div>
     <div>
       <h1>Flüsterpost</h1>
-      <div class="tag">Home Assistant flüstert, WhatsApp kommt an.</div>
+      <div class="tag"><span data-lang="de">Home Assistant flüstert, WhatsApp kommt an.</span><span data-lang="en">Home Assistant whispers, WhatsApp delivers.</span></div>
     </div>
   </header>
 
   <div class="grid">
     <section class="card" id="card-status">
-      <h2>Verbindung</h2>
-      <div class="status"><span class="dot" id="dot"></span><span id="status-text">Lade …</span></div>
+      <h2><span data-lang="de">Verbindung</span><span data-lang="en">Connection</span></h2>
+      <div class="status"><span class="dot" id="dot"></span><span id="status-text">…</span></div>
       <dl id="details">
-        <dt>Nummer</dt><dd id="d-number">–</dd>
+        <dt><span data-lang="de">Nummer</span><span data-lang="en">Number</span></dt><dd id="d-number">–</dd>
         <dt>Name</dt><dd id="d-name">–</dd>
         <dt>Webhook</dt><dd id="d-webhook">–</dd>
-        <dt>Warteschlange</dt><dd id="d-queue">–</dd>
+        <dt><span data-lang="de">Warteschlange</span><span data-lang="en">Queue</span></dt><dd id="d-queue">–</dd>
       </dl>
     </section>
 
     <section class="card qr hidden" id="card-qr">
-      <h2>Mit WhatsApp verbinden</h2>
-      <img id="qr-img" alt="QR-Code zum Verbinden mit WhatsApp">
-      <ol>
+      <h2><span data-lang="de">Mit WhatsApp verbinden</span><span data-lang="en">Link with WhatsApp</span></h2>
+      <img id="qr-img" alt="QR">
+      <ol data-lang="de">
         <li>WhatsApp auf dem Handy öffnen</li>
         <li><b>Einstellungen → Verknüpfte Geräte → Gerät hinzufügen</b></li>
         <li>Diesen Code scannen. Er erneuert sich automatisch.</li>
       </ol>
-      <div class="warnbox">Inoffizielle Schnittstelle: Am besten eine Zweitnummer verwenden.</div>
+      <ol data-lang="en">
+        <li>Open WhatsApp on your phone</li>
+        <li><b>Settings → Linked devices → Link a device</b></li>
+        <li>Scan this code. It refreshes automatically.</li>
+      </ol>
+      <div class="warnbox"><span data-lang="de">Inoffizielle Schnittstelle: Am besten eine Zweitnummer verwenden.</span><span data-lang="en">Unofficial interface: preferably use a secondary number.</span></div>
     </section>
 
     <section class="card">
-      <h2>API-Schlüssel</h2>
-      <p class="muted" style="margin:0 0 10px">Brauchst du beim Einrichten der Flüsterpost-Integration.</p>
+      <h2><span data-lang="de">API-Schlüssel</span><span data-lang="en">API key</span></h2>
+      <p class="muted" style="margin:0 0 10px"><span data-lang="de">Brauchst du beim Einrichten der Flüsterpost-Integration.</span><span data-lang="en">You need it when setting up the Flüsterpost integration.</span></p>
       <div class="row">
         <input id="key" class="mono" type="password" readonly value="">
-        <button id="key-toggle">Anzeigen</button>
-        <button id="key-copy">Kopieren</button>
+        <button id="key-toggle"></button>
+        <button id="key-copy"></button>
       </div>
       <div class="msg" id="key-msg"></div>
       <dl>
-        <dt>Adresse</dt><dd class="mono">http://local-fluesterpost-bridge:8099</dd>
+        <dt><span data-lang="de">Adresse</span><span data-lang="en">Address</span></dt><dd class="mono">http://local-fluesterpost-bridge:8099</dd>
       </dl>
     </section>
 
     <section class="card">
-      <h2>Testnachricht</h2>
-      <label for="t-to">An Nummer (international, z. B. 49171…)</label>
+      <h2><span data-lang="de">Testnachricht</span><span data-lang="en">Test message</span></h2>
+      <label for="t-to"><span data-lang="de">An Nummer (international, z. B. 49171…)</span><span data-lang="en">To number (international, e.g. 49171…)</span></label>
       <input id="t-to" inputmode="tel" autocomplete="off" placeholder="49171…">
       <label for="t-msg">Text</label>
-      <input id="t-msg" value="Test von Flüsterpost 🐸">
+      <input id="t-msg" value="">
       <div class="row" style="margin-top:12px">
-        <button class="primary" id="t-send">Senden</button>
+        <button class="primary" id="t-send"><span data-lang="de">Senden</span><span data-lang="en">Send</span></button>
       </div>
       <div class="msg" id="t-res"></div>
     </section>
 
     <section class="card wide">
       <div class="row" style="justify-content:space-between; margin-bottom:8px">
-        <h2 style="margin:0">Gruppen</h2>
-        <button id="g-load">Laden</button>
+        <h2 style="margin:0"><span data-lang="de">Gruppen</span><span data-lang="en">Groups</span></h2>
+        <button id="g-load"><span data-lang="de">Laden</span><span data-lang="en">Load</span></button>
       </div>
-      <p class="muted" style="margin:0 0 8px">Die Gruppen-ID brauchst du für Gruppen-Nachrichten in Automationen.</p>
+      <p class="muted" style="margin:0 0 8px"><span data-lang="de">Die Gruppen-ID brauchst du für Gruppen-Nachrichten in Automationen.</span><span data-lang="en">You need the group ID for group messages in automations.</span></p>
       <div class="msg" id="g-msg"></div>
       <table id="g-table" class="hidden">
-        <thead><tr><th>Name</th><th>Mitglieder</th><th>Gruppen-ID</th><th></th></tr></thead>
+        <thead><tr>
+          <th>Name</th>
+          <th><span data-lang="de">Mitglieder</span><span data-lang="en">Members</span></th>
+          <th><span data-lang="de">Gruppen-ID</span><span data-lang="en">Group ID</span></th>
+          <th></th>
+        </tr></thead>
         <tbody id="g-body"></tbody>
       </table>
     </section>
 
     <section class="card wide" id="card-assist">
       <div class="row" style="justify-content:space-between; margin-bottom:6px">
-        <h2 style="margin:0">🤖 Assist: Chatte mit deinem Zuhause</h2>
-        <span class="badge" id="assist-badge">aus</span>
+        <h2 style="margin:0">🤖 <span data-lang="de">Assist: Chatte mit deinem Zuhause</span><span data-lang="en">Assist: chat with your home</span></h2>
+        <span class="badge" id="assist-badge"></span>
       </div>
-      <p class="muted" style="margin:0 0 12px">
+      <p class="muted" style="margin:0 0 12px" data-lang="de">
         Optional. Ist es eingeschaltet, schickst du Home Assistant ganz normale Sätze per WhatsApp und
         bekommst eine Antwort, wie beim Sprachassistenten. Es antwortet der Assistent, der unter
         <b>Einstellungen → Sprachassistenten</b> als bevorzugt eingestellt ist.
       </p>
+      <p class="muted" style="margin:0 0 12px" data-lang="en">
+        Optional. When enabled, you send Home Assistant normal sentences via WhatsApp and get an
+        answer, just like with the voice assistant. The assistant set as preferred under
+        <b>Settings → Voice assistants</b> answers.
+      </p>
       <label class="switch">
-        <input type="checkbox" id="assist-enabled"> Assist per WhatsApp verwenden
+        <input type="checkbox" id="assist-enabled"> <span data-lang="de">Assist per WhatsApp verwenden</span><span data-lang="en">Use Assist via WhatsApp</span>
       </label>
       <div id="assist-settings" aria-disabled="true" style="margin-top:12px">
-        <label for="assist-preset">Stichwort</label>
+        <label for="assist-preset"><span data-lang="de">Stichwort</span><span data-lang="en">Keyword</span></label>
         <div class="row" style="max-width:520px; flex-wrap:wrap">
-          <select id="assist-preset">
-            <option value="">Kein Stichwort (jede Nachricht)</option>
-            <option>Haus</option>
-            <option>Hey Haus</option>
-            <option>Assist</option>
-            <option>Jarvis</option>
-            <option>@ha</option>
-            <option value="__custom__">Eigenes …</option>
-          </select>
-          <input id="assist-keyword" maxlength="30" placeholder="Eigenes Stichwort" autocomplete="off" class="hidden">
-          <button id="assist-save">Speichern</button>
+          <select id="assist-preset"></select>
+          <input id="assist-keyword" maxlength="30" autocomplete="off" class="hidden">
+          <button id="assist-save"><span data-lang="de">Speichern</span><span data-lang="en">Save</span></button>
         </div>
-        <div class="legend">
+        <div class="legend" data-lang="de">
           Mit Stichwort gehen nur Nachrichten an Assist, die damit beginnen, z. B.
-          „<span id="assist-example-kw">Haus</span>, mach das Licht aus“. Groß- und Kleinschreibung
+          „<span class="assist-example-kw">Haus</span>, mach das Licht aus“. Groß- und Kleinschreibung
           ist egal. So stören sich Assist und eigene Automationen (wie „Licht aus“) nicht.
+        </div>
+        <div class="legend" data-lang="en">
+          With a keyword, only messages starting with it go to Assist, e.g.
+          “<span class="assist-example-kw">Home</span>, turn off the lights”. Case does not matter.
+          This way Assist and your own automations (like “lights off”) don't get in each other's way.
         </div>
 
         <label class="switch" style="margin-top:14px; font-weight:500">
-          <input type="checkbox" id="assist-groups"> Auch in Gruppenchats antworten
+          <input type="checkbox" id="assist-groups"> <span data-lang="de">Auch in Gruppenchats antworten</span><span data-lang="en">Also reply in group chats</span>
         </label>
         <label class="switch" style="margin-top:14px; font-weight:500">
-          <input type="checkbox" id="assist-react"> Erledigte Befehle nur mit 👍 bestätigen
+          <input type="checkbox" id="assist-react"> <span data-lang="de">Erledigte Befehle nur mit 👍 bestätigen</span><span data-lang="en">Confirm completed commands with 👍 only</span>
         </label>
-        <div class="legend">
+        <div class="legend" data-lang="de">
           Statt „Licht ausgeschaltet“ setzt Home Assistant einen 👍 auf deine Nachricht.
           Fragen (z. B. „Wie warm ist es?“) und Fehler werden weiter als Text beantwortet.
         </div>
-        <div class="legend" id="assist-groups-hint" style="margin-top:12px">
-          In Gruppen reagiert Assist <b>nur mit Stichwort</b> und antwortet in die Gruppe.
-          Erlaubt ist, wer als Nummer freigegeben ist oder in einer freigegebenen Gruppe schreibt.
+        <div class="legend" data-lang="en">
+          Instead of “Turned off the lights”, Home Assistant puts a 👍 on your message.
+          Questions (e.g. “How warm is it?”) and errors are still answered with text.
         </div>
-        <div class="chat" aria-label="Beispiel">
+        <div class="legend" id="assist-groups-hint" style="margin-top:12px">
+          <span data-lang="de">In Gruppen reagiert Assist <b>nur mit Stichwort</b> und antwortet in die Gruppe.
+          Erlaubt ist, wer als Nummer freigegeben ist oder in einer freigegebenen Gruppe schreibt.</span>
+          <span data-lang="en">In groups, Assist only reacts <b>with a keyword</b> and replies in the group.
+          Allowed are senders whose number is allowed or who write in an allowed group.</span>
+        </div>
+        <div class="chat" aria-label="Beispiel / Example" data-lang="de">
           <div class="bubble me">Haus, wie warm ist es im Bad?</div>
           <div class="bubble ha">Die Temperatur im Bad beträgt 21,5 °C.</div>
           <div class="bubble me">Haus, schalte das Licht im Wohnzimmer aus</div>
           <div class="bubble ha">Licht ausgeschaltet.</div>
         </div>
+        <div class="chat" aria-label="Example" data-lang="en">
+          <div class="bubble me">Home, how warm is it in the bathroom?</div>
+          <div class="bubble ha">The temperature in the bathroom is 21.5 °C.</div>
+          <div class="bubble me">Home, turn off the lights in the living room</div>
+          <div class="bubble ha">Turned off the lights.</div>
+        </div>
       </div>
       <div class="msg" id="assist-msg"></div>
-      <div class="warnbox">
+      <div class="warnbox" data-lang="de">
         Assist antwortet nur <b>erlaubten Absendern</b> (Integration → „Konfigurieren“), in Gruppen nur,
         wenn oben eingeschaltet. Steuern kann Assist nur, was unter
         <b>Einstellungen → Sprachassistenten → Entitäten freigeben</b> für Assist freigegeben ist.
       </div>
+      <div class="warnbox" data-lang="en">
+        Assist only answers <b>allowed senders</b> (integration → “Configure”), in groups only if enabled
+        above. Assist can only control what is exposed under
+        <b>Settings → Voice assistants → Expose entities</b>.
+      </div>
     </section>
 
     <section class="card wide" id="card-examples">
-      <h2>Beispiel-Automationen</h2>
-      <p class="muted" style="margin:0 0 4px">
+      <h2><span data-lang="de">Beispiel-Automationen</span><span data-lang="en">Example automations</span></h2>
+      <p class="muted" style="margin:0 0 4px" data-lang="de">
         Zum Ausprobieren: Vorlage kopieren, in Home Assistant einfügen, die
         <mark>markierten Stellen</mark> an dein Zuhause anpassen, speichern.
       </p>
+      <p class="muted" style="margin:0 0 4px" data-lang="en">
+        To try out: copy a template, paste it into Home Assistant, adapt the
+        <mark>highlighted parts</mark> to your home, save.
+      </p>
       <div class="tabs" role="tablist">
-        <button role="tab" aria-selected="true" data-tab="ex-send">📤 Nachricht senden</button>
-        <button role="tab" aria-selected="false" data-tab="ex-receive">📥 Auf Nachricht reagieren</button>
-        <button role="tab" aria-selected="false" data-tab="ex-monitor">🔔 Verbindung überwachen</button>
-        <button role="tab" aria-selected="false" data-tab="ex-temp">🌡️ Assist-Sätze</button>
-        <button role="tab" aria-selected="false" data-tab="ex-react">👍 Reaktionen</button>
+        <button role="tab" aria-selected="true" data-tab="ex-send">📤 <span data-lang="de">Nachricht senden</span><span data-lang="en">Send a message</span></button>
+        <button role="tab" aria-selected="false" data-tab="ex-receive">📥 <span data-lang="de">Auf Nachricht reagieren</span><span data-lang="en">React to a message</span></button>
+        <button role="tab" aria-selected="false" data-tab="ex-monitor">🔔 <span data-lang="de">Verbindung überwachen</span><span data-lang="en">Monitor the connection</span></button>
+        <button role="tab" aria-selected="false" data-tab="ex-temp">🌡️ <span data-lang="de">Assist-Sätze</span><span data-lang="en">Assist sentences</span></button>
+        <button role="tab" aria-selected="false" data-tab="ex-react">👍 <span data-lang="de">Reaktionen</span><span data-lang="en">Reactions</span></button>
       </div>
 
       <div class="example" id="ex-send" role="tabpanel">
-        <p><b>Waschmaschine fertig:</b> Sobald die Waschmaschine 3 Minuten lang weniger als 5 Watt
+        <p data-lang="de"><b>Waschmaschine fertig:</b> Sobald die Waschmaschine 3 Minuten lang weniger als 5 Watt
           braucht, bekommst du eine WhatsApp. Dafür brauchst du eine Steckdose mit Strommessung.</p>
+        <p data-lang="en"><b>Washing machine done:</b> As soon as the washing machine uses less than 5 watts for
+          3 minutes, you get a WhatsApp message. You need a smart plug with power measurement.</p>
         <div class="codebox">
-          <button class="copy" data-copy="code-send">Kopieren</button>
-<pre id="code-send">alias: "WhatsApp: Waschmaschine fertig"
+          <button class="copy" data-copy="code-send"></button>
+<pre id="code-send-de" data-lang="de" data-example="de/waschmaschine_fertig.yaml" data-marks="sensor.waschmaschine_leistung|notify.whatsapp_ich">alias: "WhatsApp: Waschmaschine fertig"
 description: "Schickt eine WhatsApp, wenn die Waschmaschine 3 Minuten lang kaum noch Strom braucht."
 mode: single
 triggers:
@@ -313,20 +369,44 @@ actions:
       title: "Waschmaschine"
       message: "Die Wäsche ist fertig! 🧺"
 </pre>
+<pre id="code-send-en" data-lang="en" data-example="en/washing_machine_done.yaml" data-marks="sensor.washing_machine_power|notify.whatsapp_me">alias: "WhatsApp: Washing machine done"
+description: "Sends a WhatsApp message when the washing machine has used almost no power for 3 minutes."
+mode: single
+triggers:
+  - trigger: numeric_state
+    entity_id: <mark>sensor.washing_machine_power</mark>
+    below: 5
+    for:
+      minutes: 3
+actions:
+  - action: notify.send_message
+    target:
+      entity_id: <mark>notify.whatsapp_me</mark>
+    data:
+      title: "Washing machine"
+      message: "The laundry is done! 🧺"
+</pre>
         </div>
-        <div class="legend">
+        <div class="legend" data-lang="de">
           <code>sensor.waschmaschine_leistung</code>: der Leistungs-Sensor deiner Steckdose (in Watt).<br>
           <code>notify.whatsapp_ich</code>: dein Empfänger. Neue Empfänger legst du bei der Integration
           unter <b>„Empfänger hinzufügen“</b> an; für Gruppen gibt es dort auch „Gruppe“.
         </div>
+        <div class="legend" data-lang="en">
+          <code>sensor.washing_machine_power</code>: the power sensor of your plug (in watts).<br>
+          <code>notify.whatsapp_me</code>: your recipient. Add recipients in the integration via
+          <b>“Add recipient”</b>; there is also “Group” for groups.
+        </div>
       </div>
 
       <div class="example hidden" id="ex-receive" role="tabpanel">
-        <p><b>„Licht aus“ per WhatsApp:</b> Schreibt ein erlaubter Absender „Licht aus“, geht das
+        <p data-lang="de"><b>„Licht aus“ per WhatsApp:</b> Schreibt ein erlaubter Absender „Licht aus“, geht das
           Licht aus und Home Assistant antwortet „Erledigt“. Groß- und Kleinschreibung ist egal.</p>
+        <p data-lang="en"><b>“Lights off” via WhatsApp:</b> When an allowed sender writes “lights off”, the light
+          turns off and Home Assistant replies “Done”. Case does not matter.</p>
         <div class="codebox">
-          <button class="copy" data-copy="code-receive">Kopieren</button>
-<pre id="code-receive">alias: "WhatsApp: Licht aus per Nachricht"
+          <button class="copy" data-copy="code-receive"></button>
+<pre id="code-receive-de" data-lang="de" data-example="de/licht_aus_per_whatsapp.yaml" data-marks="licht aus|light.wohnzimmer">alias: "WhatsApp: Licht aus per Nachricht"
 description: "Schaltet das Licht aus, wenn ein erlaubter Absender „Licht aus“ schreibt, und antwortet."
 mode: single
 triggers:
@@ -344,58 +424,125 @@ actions:
       to: "{{ trigger.event.data.sender }}"
       message: "Erledigt, das Licht ist aus. 💡"
 </pre>
+<pre id="code-receive-en" data-lang="en" data-example="en/lights_off_via_whatsapp.yaml" data-marks="lights off|light.living_room">alias: "WhatsApp: Lights off by message"
+description: "Turns the light off when an allowed sender writes “<mark>lights off</mark>”, and replies."
+mode: single
+triggers:
+  - trigger: event
+    event_type: fluesterpost_message_received
+conditions:
+  - condition: template
+    value_template: "{{ trigger.event.data.text | trim | lower == '<mark>lights off</mark>' }}"
+actions:
+  - action: light.turn_off
+    target:
+      entity_id: <mark>light.living_room</mark>
+  - action: fluesterpost.send_message
+    data:
+      to: "{{ trigger.event.data.sender }}"
+      message: "Done, the lights are off. 💡"
+</pre>
         </div>
-        <div class="legend">
+        <div class="legend" data-lang="de">
           <code>licht aus</code>: das Stichwort, klein geschrieben.<br>
           <code>light.wohnzimmer</code>: dein Licht (oder z. B. <code>switch.…</code> mit <code>switch.turn_off</code>).
         </div>
-        <div class="warnbox">
+        <div class="legend" data-lang="en">
+          <code>lights off</code>: the keyword, in lower case.<br>
+          <code>light.living_room</code>: your light (or e.g. <code>switch.…</code> with <code>switch.turn_off</code>).
+        </div>
+        <div class="warnbox" data-lang="de">
           <b>Wichtig:</b> Die Automation reagiert nur auf Absender, die bei der Integration unter
           <b>„Konfigurieren“ → „Erlaubte Absender“</b> eingetragen sind. Alle anderen Nachrichten
           kommen gar nicht erst in Home Assistant an.
         </div>
-        <p class="muted" style="margin:10px 0 0">
+        <div class="warnbox" data-lang="en">
+          <b>Important:</b> The automation only reacts to senders listed in the integration under
+          <b>“Configure” → “Allowed senders”</b>. All other messages never reach Home Assistant.
+        </div>
+        <p class="muted" style="margin:10px 0 0" data-lang="de">
           In der Nachricht stehen außerdem: <code>sender</code> (Nummer), <code>sender_name</code>,
           <code>is_group</code>, <code>group_id</code>, <code>timestamp</code>.
           Zum Ansehen: Entwicklerwerkzeuge → Ereignisse → auf <code>fluesterpost_message_received</code> lauschen.
         </p>
-      </div>
-
-      <div class="example hidden" id="ex-monitor" role="tabpanel">
-        <p><b>Push aufs Handy, wenn WhatsApp getrennt ist:</b> Läuft z. B. die Anmeldung ab
-          (WhatsApp meldet verknüpfte Geräte ab, wenn das Handy mit dieser Nummer etwa 14 Tage
-          offline war) oder läuft das Add-on nicht, bekommst du eine Nachricht über die
-          Home-Assistant-App. Dafür gibt es einen fertigen <b>Blueprint</b>, ganz ohne YAML:</p>
-        <ol>
-          <li><b>Einstellungen → Automationen &amp; Szenen → Blueprints</b></li>
-          <li><b>„Flüsterpost: WhatsApp getrennt“</b> anklicken</li>
-          <li><b>Verbindungs-Sensor:</b> „Flüsterpost WhatsApp verbunden“ wählen</li>
-          <li><b>Gerät für die Push-Nachricht:</b> dein Handy aus der Liste wählen</li>
-          <li>Wartezeit lassen (5 Minuten) oder ändern, optional „Auch melden, wenn die Verbindung
-            wieder steht“ einschalten, dann <b>Speichern</b></li>
-        </ol>
-        <div class="legend">
-          Den Blueprint legt die Flüsterpost-Integration beim Start automatisch an. Falls er fehlt:
-          Home Assistant einmal neu starten.
-        </div>
-        <p class="muted" style="margin:12px 0 0">
-          <b>Auch ohne Automation</b> meldet sich Home Assistant: Ist WhatsApp länger als
-          5 Minuten getrennt, erscheint unter <b>Einstellungen → Reparaturen</b> ein Hinweis.
-          Für eigene Automationen gibt es den Sensor <b>„WhatsApp verbunden“</b>
-          (an = verbunden, aus = getrennt, abgemeldet oder Add-on nicht erreichbar).
+        <p class="muted" style="margin:10px 0 0" data-lang="en">
+          The message also contains: <code>sender</code> (number), <code>sender_name</code>,
+          <code>is_group</code>, <code>group_id</code>, <code>timestamp</code>.
+          To see it: Developer tools → Events → listen to <code>fluesterpost_message_received</code>.
         </p>
       </div>
 
+      <div class="example hidden" id="ex-monitor" role="tabpanel">
+        <div data-lang="de">
+          <p><b>Push aufs Handy, wenn WhatsApp getrennt ist:</b> Läuft z. B. die Anmeldung ab
+            (WhatsApp meldet verknüpfte Geräte ab, wenn das Handy mit dieser Nummer etwa 14 Tage
+            offline war) oder läuft die App nicht, bekommst du eine Nachricht über die
+            Home-Assistant-App. Dafür gibt es einen fertigen <b>Blueprint</b>, ganz ohne YAML:</p>
+          <ol>
+            <li><b>Einstellungen → Automationen &amp; Szenen → Blueprints</b></li>
+            <li><b>„Flüsterpost: WhatsApp getrennt“</b> anklicken</li>
+            <li><b>Verbindungs-Sensor:</b> „Flüsterpost WhatsApp verbunden“ wählen</li>
+            <li><b>Gerät für die Push-Nachricht:</b> dein Handy aus der Liste wählen</li>
+            <li>Wartezeit lassen (5 Minuten) oder ändern, optional „Auch melden, wenn die Verbindung
+              wieder steht“ einschalten, dann <b>Speichern</b></li>
+          </ol>
+          <div class="legend">
+            Den Blueprint legt die Flüsterpost-Integration beim Start automatisch an. Falls er fehlt:
+            Home Assistant einmal neu starten.
+          </div>
+          <p class="muted" style="margin:12px 0 0">
+            <b>Auch ohne Automation</b> meldet sich Home Assistant: Ist WhatsApp länger als
+            5 Minuten getrennt, erscheint unter <b>Einstellungen → Reparaturen</b> ein Hinweis.
+            Für eigene Automationen gibt es den Sensor <b>„WhatsApp verbunden“</b>
+            (an = verbunden, aus = getrennt, abgemeldet oder App nicht erreichbar).
+          </p>
+        </div>
+        <div data-lang="en">
+          <p><b>Push notification when WhatsApp is disconnected:</b> If the login expires
+            (WhatsApp unlinks devices when the phone with this number has been offline for about
+            14 days) or the app is not running, you get a notification through the
+            Home Assistant app. There is a ready-made <b>blueprint</b> for this, no YAML needed:</p>
+          <ol>
+            <li><b>Settings → Automations &amp; scenes → Blueprints</b></li>
+            <li>Click <b>“Flüsterpost: WhatsApp disconnected”</b></li>
+            <li><b>Connection sensor:</b> choose “Flüsterpost WhatsApp connected”</li>
+            <li><b>Device for the notification:</b> pick your phone from the list</li>
+            <li>Keep the delay (5 minutes) or change it, optionally enable “Also notify when the
+              connection is back”, then <b>Save</b></li>
+          </ol>
+          <div class="legend">
+            The Flüsterpost integration creates the blueprint automatically on startup. If it is missing:
+            restart Home Assistant once.
+          </div>
+          <p class="muted" style="margin:12px 0 0">
+            <b>Even without an automation</b>, Home Assistant lets you know: if WhatsApp is disconnected
+            for more than 5 minutes, a notice appears under <b>Settings → Repairs</b>.
+            For your own automations there is the <b>“WhatsApp connected”</b> sensor
+            (on = connected, off = disconnected, logged out or app unreachable).
+          </p>
+        </div>
+      </div>
+
       <div class="example hidden" id="ex-temp" role="tabpanel">
-        <p><b>„Wie warm ist es im Wohnzimmer?“</b> Der eingebaute Assistent beantwortet diese Frage nur
-          mit einem <b>Thermostat</b> im Raum. Hast du nur Temperatursensoren, sagt er „kein Thermostat
-          gefunden“. Diese Vorlage bringt Assist eigene Sätze bei: Er nimmt dann die Temperatursensoren
-          des Bereichs (bei mehreren den Mittelwert).</p>
-        <p>Funktioniert für <b>alle Räume</b>, per WhatsApp (Assist-Schalter oben) und per Sprache.
-          Anpassen musst du nichts. Andere Fragen beantwortet Assist wie bisher.</p>
+        <div data-lang="de">
+          <p><b>„Wie warm ist es im Wohnzimmer?“</b> Der eingebaute Assistent beantwortet diese Frage nur
+            mit einem <b>Thermostat</b> im Raum. Hast du nur Temperatursensoren, sagt er „kein Thermostat
+            gefunden“. Diese Vorlage bringt Assist eigene Sätze bei: Er nimmt dann die Temperatursensoren
+            des Bereichs (bei mehreren den Mittelwert).</p>
+          <p>Funktioniert für <b>alle Räume</b>, per WhatsApp (Assist-Schalter oben) und per Sprache.
+            Anpassen musst du nichts. Andere Fragen beantwortet Assist wie bisher.</p>
+        </div>
+        <div data-lang="en">
+          <p><b>“How warm is it in the living room?”</b> The built-in assistant only answers this
+            with a <b>thermostat</b> in the room. If you only have temperature sensors, it says it found
+            no thermostat. This template teaches Assist its own sentences: it then uses the temperature
+            sensors of the area (the average if there are several).</p>
+          <p>Works for <b>all rooms</b>, via WhatsApp (Assist switch above) and by voice. Nothing to
+            adapt. Assist answers other questions as before.</p>
+        </div>
         <div class="codebox">
-          <button class="copy" data-copy="code-temp">Kopieren</button>
-<pre id="code-temp">alias: "Assist: Temperatur im Raum"
+          <button class="copy" data-copy="code-temp"></button>
+<pre id="code-temp-de" data-lang="de" data-example="de/temperatur_im_raum.yaml" data-marks="">alias: "Assist: Temperatur im Raum"
 description: "Beantwortet „Wie warm ist es im …?“ mit den Temperatursensoren des Bereichs (auch per WhatsApp)."
 mode: parallel
 triggers:
@@ -425,20 +572,58 @@ actions:
         {{ (werte | sum / werte | count) | round(1) | string | replace('.', ',') }} Grad.
       {% endif %}
 </pre>
+<pre id="code-temp-en" data-lang="en" data-example="en/temperature_in_room.yaml" data-marks="">alias: "Assist: Temperature in a room"
+description: "Answers “How warm is it in the …?” using the temperature sensors of the area (also via WhatsApp)."
+mode: parallel
+triggers:
+  - trigger: conversation
+    command:
+      - "How warm is it in [the] {area}"
+      - "How cold is it in [the] {area}"
+      - "What is the temperature in [the] {area}"
+      - "What's the temperature in [the] {area}"
+actions:
+  - variables:
+      area_text: "{{ trigger.slots.area }}"
+      area: "{{ area_id(area_text) }}"
+      readings: &gt;-
+        {{ area_entities(area)
+           | select('match', 'sensor\.')
+           | select('is_state_attr', 'device_class', 'temperature')
+           | select('has_value')
+           | map('states') | map('float') | list
+           if area else [] }}
+  - set_conversation_response: &gt;-
+      {% if not area %}
+        I don't know the area {{ area_text }}.
+      {% elif readings | count == 0 %}
+        I couldn't find a temperature sensor in the {{ area_name(area) }}.
+      {% else %}
+        It is {{ (readings | sum / readings | count) | round(1) }} degrees
+        in the {{ area_name(area) }}.
+      {% endif %}
+</pre>
         </div>
-        <div class="legend">
+        <div class="legend" data-lang="de">
           Beispiele: „Wie warm ist es im Bad?“, „Wie ist die Temperatur im Schlafzimmer?“,
           „Wie kalt ist es in der Küche?“. Der Raum muss als <b>Bereich</b> angelegt sein und der
           Sensor diesem Bereich zugeordnet und für Assist freigegeben sein.
         </div>
+        <div class="legend" data-lang="en">
+          Examples: “How warm is it in the bathroom?”, “What's the temperature in the bedroom?”,
+          “How cold is it in the kitchen?”. The room must exist as an <b>area</b>, and the sensor must be
+          assigned to it and exposed to Assist.
+        </div>
       </div>
 
       <div class="example hidden" id="ex-react" role="tabpanel">
-        <p><b>Rückfrage mit 👍/👎:</b> Home Assistant fragt per WhatsApp nach, du antwortest einfach mit
+        <p data-lang="de"><b>Rückfrage mit 👍/👎:</b> Home Assistant fragt per WhatsApp nach, du antwortest einfach mit
           einer Reaktion (Nachricht lange drücken → 👍 oder 👎). Hier: Wäsche fertig → „Trockner starten?“.</p>
+        <p data-lang="en"><b>Question with 👍/👎:</b> Home Assistant asks via WhatsApp, you simply answer with a
+          reaction (long-press the message → 👍 or 👎). Here: laundry done → “Start the dryer?”.</p>
         <div class="codebox">
-          <button class="copy" data-copy="code-react">Kopieren</button>
-<pre id="code-react">alias: "WhatsApp: Rückfrage mit 👍/👎"
+          <button class="copy" data-copy="code-react"></button>
+<pre id="code-react-de" data-lang="de" data-example="de/rueckfrage_mit_reaktion.yaml" data-marks="sensor.waschmaschine_leistung|491711234567|switch.trockner">alias: "WhatsApp: Rückfrage mit 👍/👎"
 description: "Fragt per WhatsApp nach und handelt je nach Reaktion. Kommt 30 Minuten keine Antwort, passiert nichts."
 mode: single
 triggers:
@@ -473,16 +658,59 @@ actions:
           to: "{{ wait.trigger.event.data.sender }}"
           message: "Okay, der Trockner läuft."
 </pre>
+<pre id="code-react-en" data-lang="en" data-example="en/question_with_reaction.yaml" data-marks="sensor.washing_machine_power|15551234567|switch.dryer">alias: "WhatsApp: Question with 👍/👎"
+description: "Asks via WhatsApp and acts on the reaction. If there is no answer within 30 minutes, nothing happens."
+mode: single
+triggers:
+  - trigger: numeric_state
+    entity_id: <mark>sensor.washing_machine_power</mark>
+    below: 5
+    for:
+      minutes: 3
+actions:
+  - action: fluesterpost.send_message
+    data:
+      to: "<mark>15551234567</mark>"
+      message: "The laundry is done. Shall I start the dryer? Reply with 👍 or 👎."
+    response_variable: sent
+  - wait_for_trigger:
+      - trigger: event
+        event_type: fluesterpost_reaction_received
+        event_data:
+          message_id: "{{ sent.message_id }}"
+    timeout:
+      minutes: 30
+    continue_on_timeout: false
+  - if:
+      - condition: template
+        value_template: "{{ wait.trigger.event.data.emoji == '👍' }}"
+    then:
+      - action: switch.turn_on
+        target:
+          entity_id: <mark>switch.dryer</mark>
+      - action: fluesterpost.send_message
+        data:
+          to: "{{ wait.trigger.event.data.sender }}"
+          message: "Okay, the dryer is running."
+</pre>
         </div>
-        <div class="legend">
+        <div class="legend" data-lang="de">
           <code>sensor.waschmaschine_leistung</code>: Leistungs-Sensor (Watt) · <code>491711234567</code>: deine Nummer ·
           <code>switch.trockner</code>: was bei 👍 passieren soll.<br>
           Wichtig: Für Rückfragen <b>fluesterpost.send_message</b> verwenden (nicht notify), denn nur diese
           Aktion liefert die Nachrichten-ID zurück, auf die gewartet wird. Gezählt werden nur
           <b>erlaubte Absender</b>.
         </div>
-        <p style="margin-top:14px"><b>Selbst mit 👍 quittieren:</b> In jeder Automation, die auf eine Nachricht
+        <div class="legend" data-lang="en">
+          <code>sensor.washing_machine_power</code>: power sensor (watts) · <code>15551234567</code>: your number ·
+          <code>switch.dryer</code>: what should happen on 👍.<br>
+          Important: use <b>fluesterpost.send_message</b> for questions (not notify), because only this
+          action returns the message ID that is waited for. Only <b>allowed senders</b> count.
+        </div>
+        <p style="margin-top:14px" data-lang="de"><b>Selbst mit 👍 quittieren:</b> In jeder Automation, die auf eine Nachricht
           reagiert (z. B. „Licht aus“), kannst du statt einer Antwort einen Daumen setzen:</p>
+        <p style="margin-top:14px" data-lang="en"><b>Confirm with 👍 yourself:</b> In any automation that reacts to a
+          message (e.g. “lights off”), you can put a thumbs-up instead of replying:</p>
         <div class="codebox">
 <pre>  - action: fluesterpost.react
     data:
@@ -490,30 +718,46 @@ actions:
       emoji: "👍"
 </pre>
         </div>
-        <div class="legend">
-          Reaktionen gehen auf die letzten 500 Nachrichten seit dem letzten Start des Add-ons.
+        <div class="legend" data-lang="de">
+          Reaktionen gehen auf die letzten 500 Nachrichten seit dem letzten Start der App.
           In jeder Reaktion stehen <code>message_id</code>, <code>emoji</code>, <code>sender</code>,
           <code>removed</code> (Reaktion zurückgenommen) und <code>target_from_me</code>
           (Reaktion auf eine Nachricht von Home Assistant).
         </div>
+        <div class="legend" data-lang="en">
+          Reactions work for the last 500 messages since the app last started.
+          Each reaction contains <code>message_id</code>, <code>emoji</code>, <code>sender</code>,
+          <code>removed</code> (reaction withdrawn) and <code>target_from_me</code>
+          (reaction to a message from Home Assistant).
+        </div>
       </div>
 
-      <h2 style="margin:18px 0 8px">So fügst du eine Vorlage ein</h2>
-      <ol style="font-size:14px; padding-left:20px; margin:0">
+      <h2 style="margin:18px 0 8px"><span data-lang="de">So fügst du eine Vorlage ein</span><span data-lang="en">How to add a template</span></h2>
+      <ol style="font-size:14px; padding-left:20px; margin:0" data-lang="de">
         <li><b>Einstellungen → Automationen &amp; Szenen → Automation erstellen → Neue Automation erstellen</b></li>
         <li>Oben rechts <b>⋮ → In YAML bearbeiten</b></li>
         <li>Alles markieren, löschen und die kopierte Vorlage einfügen</li>
         <li>Die <mark>markierten Stellen</mark> anpassen und <b>Speichern</b></li>
       </ol>
+      <ol style="font-size:14px; padding-left:20px; margin:0" data-lang="en">
+        <li><b>Settings → Automations &amp; scenes → Create automation → Create new automation</b></li>
+        <li>Top right <b>⋮ → Edit in YAML</b></li>
+        <li>Select everything, delete it and paste the copied template</li>
+        <li>Adapt the <mark>highlighted parts</mark> and <b>Save</b></li>
+      </ol>
     </section>
 
     <section class="card wide">
-      <h2>Abmelden / neu koppeln</h2>
-      <p class="muted" style="margin:0 0 10px">
+      <h2><span data-lang="de">Abmelden / neu koppeln</span><span data-lang="en">Log out / link again</span></h2>
+      <p class="muted" style="margin:0 0 10px" data-lang="de">
         Trennt dieses Gerät von WhatsApp und löscht die gespeicherte Sitzung.
         Danach erscheint ein neuer QR-Code, z. B. für eine andere Nummer.
       </p>
-      <button class="danger" id="logout">Abmelden und neu koppeln</button>
+      <p class="muted" style="margin:0 0 10px" data-lang="en">
+        Unlinks this device from WhatsApp and deletes the stored session.
+        A new QR code appears afterwards, e.g. for a different number.
+      </p>
+      <button class="danger" id="logout"><span data-lang="de">Abmelden und neu koppeln</span><span data-lang="en">Log out and link again</span></button>
       <div class="msg" id="logout-msg"></div>
     </section>
   </div>
@@ -521,19 +765,81 @@ actions:
 
 <script>
   const $ = (id) => document.getElementById(id);
-  const STATUS = {
-    starting: ['Startet …', ''],
-    connecting: ['Verbinde …', 'warn'],
-    qr: ['Wartet auf QR-Scan', 'warn'],
-    connected: ['Verbunden', 'ok'],
-    disconnected: ['Getrennt, neuer Versuch läuft', 'bad'],
-    logged_out: ['Abgemeldet, neuer QR-Code folgt', 'bad'],
+  const LANG = document.body.dataset.uiLang === 'de' ? 'de' : 'en';
+
+  // Wörterbuch für alles, was das Skript selbst anzeigt
+  const MSG = {
+    de: {
+      loading: 'Lade …', unreachable: 'Bridge nicht erreichbar',
+      st_starting: 'Startet …', st_connecting: 'Verbinde …', st_qr: 'Wartet auf QR-Scan',
+      st_connected: 'Verbunden', st_disconnected: 'Getrennt, neuer Versuch läuft',
+      st_logged_out: 'Abgemeldet, neuer QR-Code folgt',
+      wh_runtime: 'gesetzt (von der Integration)', wh_option: 'gesetzt (App-Option)', wh_none: 'nicht gesetzt',
+      show: 'Anzeigen', hide: 'Verbergen', copy: 'Kopieren', copied: 'Kopiert.', copied_check: 'Kopiert ✓',
+      copy_manual: 'Bitte markieren und manuell kopieren.', marked: 'Markiert', marked_key: 'Markiert – Strg+C',
+      sending: 'Sende …', sent: 'Gesendet ✓', test_default: 'Test von Flüsterpost 🐸',
+      no_groups: 'Keine Gruppen gefunden.', no_name: '(ohne Namen)',
+      on: 'an', off: 'aus', kw_none: 'Kein Stichwort (jede Nachricht)', kw_custom: 'Eigenes …',
+      kw_placeholder: 'Eigenes Stichwort', kw_example: 'Haus',
+      assist_on: 'Assist ist eingeschaltet.', assist_off: 'Assist ist ausgeschaltet.',
+      groups_on: 'Assist antwortet jetzt auch in Gruppen.',
+      groups_need_kw: 'Gespeichert. Für Gruppen bitte noch ein Stichwort wählen.',
+      groups_off: 'Assist antwortet nicht mehr in Gruppen.',
+      react_on: 'Erledigte Befehle werden mit 👍 bestätigt.', react_off: 'Assist antwortet wieder mit Text.',
+      kw_enter: 'Bitte ein eigenes Stichwort eingeben.', kw_saved: 'Stichwort gespeichert.',
+      kw_saved_none: 'Ohne Stichwort gespeichert.',
+      logout_confirm: 'Wirklich abmelden? Danach muss der QR-Code neu gescannt werden.',
+      logged_out: 'Abgemeldet. Der neue QR-Code erscheint gleich oben.',
+      qr_alt: 'QR-Code zum Verbinden mit WhatsApp',
+    },
+    en: {
+      loading: 'Loading …', unreachable: 'Bridge not reachable',
+      st_starting: 'Starting …', st_connecting: 'Connecting …', st_qr: 'Waiting for QR scan',
+      st_connected: 'Connected', st_disconnected: 'Disconnected, retrying',
+      st_logged_out: 'Logged out, new QR code follows',
+      wh_runtime: 'set (by the integration)', wh_option: 'set (app option)', wh_none: 'not set',
+      show: 'Show', hide: 'Hide', copy: 'Copy', copied: 'Copied.', copied_check: 'Copied ✓',
+      copy_manual: 'Please select and copy manually.', marked: 'Selected', marked_key: 'Selected – Ctrl+C',
+      sending: 'Sending …', sent: 'Sent ✓', test_default: 'Test from Flüsterpost 🐸',
+      no_groups: 'No groups found.', no_name: '(no name)',
+      on: 'on', off: 'off', kw_none: 'No keyword (every message)', kw_custom: 'Custom …',
+      kw_placeholder: 'Custom keyword', kw_example: 'Home',
+      assist_on: 'Assist is enabled.', assist_off: 'Assist is disabled.',
+      groups_on: 'Assist now also replies in groups.',
+      groups_need_kw: 'Saved. Please also choose a keyword for groups.',
+      groups_off: 'Assist no longer replies in groups.',
+      react_on: 'Completed commands are confirmed with 👍.', react_off: 'Assist replies with text again.',
+      kw_enter: 'Please enter a custom keyword.', kw_saved: 'Keyword saved.',
+      kw_saved_none: 'Saved without keyword.',
+      logout_confirm: 'Really log out? The QR code has to be scanned again afterwards.',
+      logged_out: 'Logged out. The new QR code will appear above shortly.',
+      qr_alt: 'QR code to link with WhatsApp',
+    },
   };
+  const T = (key) => MSG[LANG][key] ?? MSG.en[key] ?? key;
+  const PRESETS = {
+    de: ['Haus', 'Hey Haus', 'Assist', 'Jarvis', '@ha'],
+    en: ['Home', 'Hey Home', 'Assist', 'Jarvis', '@ha'],
+  }[LANG];
+
+  // Feste Texte, die das Skript setzt
+  $('status-text').textContent = T('loading');
+  $('qr-img').alt = T('qr_alt');
+  $('key-toggle').textContent = T('show');
+  $('key-copy').textContent = T('copy');
+  $('t-msg').value = T('test_default');
+  $('assist-keyword').placeholder = T('kw_placeholder');
+  document.querySelectorAll('[data-copy]').forEach((b) => { b.textContent = T('copy'); });
+  {
+    const sel = $('assist-preset');
+    const opt = (value, text) => { const o = document.createElement('option'); o.value = value; o.textContent = text; return o; };
+    sel.append(opt('', T('kw_none')), ...PRESETS.map((p) => opt(p, p)), opt('__custom__', T('kw_custom')));
+  }
 
   async function api(path, options = {}) {
     const res = await fetch(path, {
       ...options,
-      headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+      headers: { 'Content-Type': 'application/json', 'X-Language': LANG, ...(options.headers || {}) },
     });
     let data = null;
     try { data = await res.json(); } catch { /* kein JSON */ }
@@ -546,18 +852,18 @@ actions:
     el.className = 'msg' + (kind ? ' ' + kind : '');
   }
 
+  const STATUS_KIND = { starting: '', connecting: 'warn', qr: 'warn', connected: 'ok', disconnected: 'bad', logged_out: 'bad' };
   let lastQrState = null;
   async function refreshStatus() {
     try {
       const s = await api('api/status');
-      const [text, kind] = STATUS[s.status] || [s.status, ''];
-      $('status-text').textContent = text;
-      $('dot').className = 'dot ' + kind;
+      $('status-text').textContent = s.status in STATUS_KIND ? T('st_' + s.status) : s.status;
+      $('dot').className = 'dot ' + (STATUS_KIND[s.status] || '');
       $('d-number').textContent = s.number ? '+' + s.number : '–';
       $('d-name').textContent = s.name || '–';
       $('d-webhook').textContent = s.webhook_url
-        ? (s.webhook_source === 'runtime' ? 'gesetzt (von der Integration)' : 'gesetzt (Add-on-Option)')
-        : 'nicht gesetzt';
+        ? T(s.webhook_source === 'runtime' ? 'wh_runtime' : 'wh_option')
+        : T('wh_none');
       $('d-queue').textContent = String(s.queue_length);
 
       const showQr = !s.connected && s.has_qr;
@@ -570,7 +876,7 @@ actions:
       }
       lastQrState = showQr;
     } catch {
-      $('status-text').textContent = 'Bridge nicht erreichbar';
+      $('status-text').textContent = T('unreachable');
       $('dot').className = 'dot bad';
     }
   }
@@ -587,14 +893,14 @@ actions:
     await ensureKey();
     const show = $('key').type === 'password';
     $('key').type = show ? 'text' : 'password';
-    $('key-toggle').textContent = show ? 'Verbergen' : 'Anzeigen';
+    $('key-toggle').textContent = T(show ? 'hide' : 'show');
   };
   $('key-copy').onclick = async () => {
     await ensureKey();
     const value = $('key').value;
     try {
       await navigator.clipboard.writeText(value);
-      setMsg($('key-msg'), 'Kopiert.', 'ok');
+      setMsg($('key-msg'), T('copied'), 'ok');
     } catch {
       // Fallback, falls die Zwischenablage im HA-Rahmen gesperrt ist
       const prev = $('key').type;
@@ -602,7 +908,7 @@ actions:
       $('key').select();
       const ok = document.execCommand && document.execCommand('copy');
       $('key').type = prev;
-      setMsg($('key-msg'), ok ? 'Kopiert.' : 'Bitte markieren und manuell kopieren.', ok ? 'ok' : 'bad');
+      setMsg($('key-msg'), T(ok ? 'copied' : 'copy_manual'), ok ? 'ok' : 'bad');
     }
   };
 
@@ -610,13 +916,13 @@ actions:
   $('t-send').onclick = async () => {
     const btn = $('t-send');
     btn.disabled = true;
-    setMsg($('t-res'), 'Sende …');
+    setMsg($('t-res'), T('sending'));
     try {
       await api('api/send-test', {
         method: 'POST',
         body: JSON.stringify({ to: $('t-to').value, message: $('t-msg').value }),
       });
-      setMsg($('t-res'), 'Gesendet ✓', 'ok');
+      setMsg($('t-res'), T('sent'), 'ok');
     } catch (err) {
       setMsg($('t-res'), err.message, 'bad');
     } finally {
@@ -626,7 +932,7 @@ actions:
 
   // Gruppen
   async function loadGroups() {
-    setMsg($('g-msg'), 'Lade …');
+    setMsg($('g-msg'), T('loading'));
     try {
       const { groups } = await api('api/groups');
       const body = $('g-body');
@@ -634,7 +940,7 @@ actions:
       for (const g of groups) {
         const tr = document.createElement('tr');
         const name = document.createElement('td');
-        name.textContent = g.name || '(ohne Namen)';
+        name.textContent = g.name || T('no_name');
         const count = document.createElement('td');
         count.textContent = String(g.participants);
         const id = document.createElement('td');
@@ -643,26 +949,26 @@ actions:
         const act = document.createElement('td');
         act.className = 'act';
         const btn = document.createElement('button');
-        btn.textContent = 'Kopieren';
+        btn.textContent = T('copy');
         btn.onclick = async () => {
           try {
             await navigator.clipboard.writeText(g.id);
-            btn.textContent = 'Kopiert ✓';
+            btn.textContent = T('copied_check');
           } catch {
             const range = document.createRange();
             range.selectNodeContents(id);
             getSelection().removeAllRanges();
             getSelection().addRange(range);
-            btn.textContent = 'Markiert';
+            btn.textContent = T('marked');
           }
-          setTimeout(() => { btn.textContent = 'Kopieren'; }, 2000);
+          setTimeout(() => { btn.textContent = T('copy'); }, 2000);
         };
         act.append(btn);
         tr.append(name, count, id, act);
         body.append(tr);
       }
       $('g-table').classList.toggle('hidden', groups.length === 0);
-      setMsg($('g-msg'), groups.length ? '' : 'Keine Gruppen gefunden.');
+      setMsg($('g-msg'), groups.length ? '' : T('no_groups'));
     } catch (err) {
       $('g-table').classList.add('hidden');
       setMsg($('g-msg'), err.message, 'bad');
@@ -671,7 +977,6 @@ actions:
   $('g-load').onclick = loadGroups;
 
   // Assist ein/aus
-  const PRESETS = [...$('assist-preset').options].map((o) => o.value).filter((v) => v !== '__custom__');
   function currentKeyword() {
     const preset = $('assist-preset').value;
     return preset === '__custom__' ? $('assist-keyword').value.trim() : preset;
@@ -680,7 +985,7 @@ actions:
     const custom = $('assist-preset').value === '__custom__';
     $('assist-keyword').classList.toggle('hidden', !custom);
     const kw = currentKeyword();
-    $('assist-example-kw').textContent = kw || 'Haus';
+    document.querySelectorAll('.assist-example-kw').forEach((el) => { el.textContent = kw || T('kw_example'); });
     const groupsWithoutKw = $('assist-groups').checked && !kw;
     $('assist-groups-hint').classList.toggle('warn', groupsWithoutKw);
   }
@@ -689,11 +994,11 @@ actions:
     $('assist-groups').checked = f.assist_groups;
     $('assist-react').checked = f.assist_react;
     const kw = f.assist_keyword || '';
-    const isPreset = PRESETS.some((p) => p.toLowerCase() === kw.toLowerCase());
-    $('assist-preset').value = isPreset ? PRESETS.find((p) => p.toLowerCase() === kw.toLowerCase()) : '__custom__';
-    $('assist-keyword').value = isPreset ? '' : kw;
+    const preset = kw === '' ? '' : PRESETS.find((p) => p.toLowerCase() === kw.toLowerCase());
+    $('assist-preset').value = preset !== undefined ? preset : '__custom__';
+    $('assist-keyword').value = preset !== undefined ? '' : kw;
     $('assist-settings').setAttribute('aria-disabled', String(!f.assist_enabled));
-    $('assist-badge').textContent = f.assist_enabled ? 'an' : 'aus';
+    $('assist-badge').textContent = T(f.assist_enabled ? 'on' : 'off');
     $('assist-badge').className = 'badge' + (f.assist_enabled ? ' on' : '');
     updateKeywordUi();
   }
@@ -714,24 +1019,22 @@ actions:
   }
   $('assist-enabled').onchange = (e) => saveAssist(
     { assist_enabled: e.target.checked, assist_keyword: currentKeyword() },
-    e.target.checked ? 'Assist ist eingeschaltet.' : 'Assist ist ausgeschaltet.',
+    T(e.target.checked ? 'assist_on' : 'assist_off'),
   );
   $('assist-groups').onchange = (e) => saveAssist(
     { assist_groups: e.target.checked },
-    e.target.checked
-      ? (currentKeyword() ? 'Assist antwortet jetzt auch in Gruppen.' : 'Gespeichert. Für Gruppen bitte noch ein Stichwort wählen.')
-      : 'Assist antwortet nicht mehr in Gruppen.',
+    T(e.target.checked ? (currentKeyword() ? 'groups_on' : 'groups_need_kw') : 'groups_off'),
   );
   $('assist-react').onchange = (e) => saveAssist(
     { assist_react: e.target.checked },
-    e.target.checked ? 'Erledigte Befehle werden mit 👍 bestätigt.' : 'Assist antwortet wieder mit Text.',
+    T(e.target.checked ? 'react_on' : 'react_off'),
   );
   $('assist-save').onclick = () => {
     if ($('assist-preset').value === '__custom__' && !currentKeyword()) {
-      setMsg($('assist-msg'), 'Bitte ein eigenes Stichwort eingeben.', 'bad');
+      setMsg($('assist-msg'), T('kw_enter'), 'bad');
       return;
     }
-    saveAssist({ assist_keyword: currentKeyword() }, currentKeyword() ? 'Stichwort gespeichert.' : 'Ohne Stichwort gespeichert.');
+    saveAssist({ assist_keyword: currentKeyword() }, T(currentKeyword() ? 'kw_saved' : 'kw_saved_none'));
   };
   api('api/features').then(showAssist).catch(() => {});
 
@@ -746,13 +1049,13 @@ actions:
     };
   });
 
-  // Beispiel-Automationen: Kopieren (textContent = ohne Markierungen)
+  // Beispiel-Automationen: Kopieren (textContent = ohne Markierungen), jeweils die Vorlage der aktuellen Sprache
   document.querySelectorAll('[data-copy]').forEach((btn) => {
     btn.onclick = async () => {
-      const pre = $(btn.dataset.copy);
+      const pre = $(btn.dataset.copy + '-' + LANG);
       try {
         await navigator.clipboard.writeText(pre.textContent);
-        btn.textContent = 'Kopiert ✓';
+        btn.textContent = T('copied_check');
       } catch {
         // Fallback, falls die Zwischenablage im HA-Rahmen gesperrt ist
         const range = document.createRange();
@@ -760,19 +1063,19 @@ actions:
         getSelection().removeAllRanges();
         getSelection().addRange(range);
         const ok = document.execCommand && document.execCommand('copy');
-        btn.textContent = ok ? 'Kopiert ✓' : 'Markiert – Strg+C';
+        btn.textContent = T(ok ? 'copied_check' : 'marked_key');
       }
-      setTimeout(() => { btn.textContent = 'Kopieren'; }, 2500);
+      setTimeout(() => { btn.textContent = T('copy'); }, 2500);
     };
   });
 
   // Abmelden
   $('logout').onclick = async () => {
-    if (!confirm('Wirklich abmelden? Danach muss der QR-Code neu gescannt werden.')) return;
+    if (!confirm(T('logout_confirm'))) return;
     $('logout').disabled = true;
     try {
       await api('api/logout', { method: 'POST' });
-      setMsg($('logout-msg'), 'Abgemeldet. Der neue QR-Code erscheint gleich oben.', 'ok');
+      setMsg($('logout-msg'), T('logged_out'), 'ok');
       $('g-table').classList.add('hidden');
     } catch (err) {
       setMsg($('logout-msg'), err.message, 'bad');

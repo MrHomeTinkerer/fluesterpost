@@ -10,6 +10,9 @@ import express from 'express';
 import QRCode from 'qrcode';
 
 import { HttpError, ValidationError } from './errors.js';
+import { languageOf, localize, t } from './i18n.js';
+
+const say = (req, de, en) => localize({ de, en }, languageOf(req));
 
 export const INGRESS_IP = '172.30.32.2';
 
@@ -45,7 +48,7 @@ export function createUiApp({
         lastWarned.set(ip, now);
         logger.warn({ ip }, 'Zugriff auf die Oberfläche von nicht erlaubter Adresse abgelehnt');
       }
-      return res.status(403).send('Nur über Home Assistant erreichbar');
+      return res.status(403).send(say(req, 'Nur über Home Assistant erreichbar', 'Only reachable through Home Assistant'));
     }
     res.set('Cache-Control', 'no-store');
     return next();
@@ -84,8 +87,9 @@ export function createUiApp({
 
   app.post('/api/send-test', async (req, res) => {
     const { to, message } = req.body || {};
-    const text = typeof message === 'string' && message.trim() ? message : 'Test von Flüsterpost 🐸';
-    if (text.length > 4000) throw new ValidationError('Nachricht ist zu lang');
+    const text =
+      typeof message === 'string' && message.trim() ? message : say(req, 'Test von Flüsterpost 🐸', 'Test from Flüsterpost 🐸');
+    if (text.length > 4000) throw new ValidationError(t('Nachricht ist zu lang', 'Message is too long'));
     const id = await queue.run(async () => {
       const jid = await wa.resolveNumber(to);
       return wa.send(jid, { text });
@@ -104,12 +108,7 @@ export function createUiApp({
     for (const key of ['assist_enabled', 'assist_keyword', 'assist_groups', 'assist_react']) {
       if (key in body) changes[key] = body[key];
     }
-    let values;
-    try {
-      values = features.update(changes);
-    } catch (err) {
-      throw new ValidationError(err.message);
-    }
+    const values = features.update(changes); // wirft bei ungültigen Werten einen ValidationError
     logger.info(
       { assist: values.assist_enabled, keyword: Boolean(values.assist_keyword), groups: values.assist_groups },
       'Einstellungen geändert',
@@ -123,16 +122,16 @@ export function createUiApp({
   });
 
   app.use((req, res) => {
-    res.status(404).json({ success: false, error: 'Unbekannter Pfad' });
+    res.status(404).json({ success: false, error: say(req, 'Unbekannter Pfad', 'Unknown path') });
   });
 
   // Fehler-Handler: Express erkennt ihn an den 4 Parametern (next wird nicht genutzt).
   app.use((err, req, res, next) => {
     if (err instanceof HttpError) {
-      return res.status(err.status).json({ success: false, error: err.message, code: err.code });
+      return res.status(err.status).json({ success: false, error: err.text(languageOf(req)), code: err.code });
     }
     logger.error({ err }, 'Fehler in der Oberfläche');
-    return res.status(500).json({ success: false, error: err.message || 'Interner Fehler' });
+    return res.status(500).json({ success: false, error: err.message || say(req, 'Interner Fehler', 'Internal error') });
   });
 
   return app;

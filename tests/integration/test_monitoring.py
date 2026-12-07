@@ -21,7 +21,7 @@ from pytest_homeassistant_custom_component.common import (
 
 from custom_components.fluesterpost.api import CannotConnect
 from custom_components.fluesterpost.const import (
-    BLUEPRINT_FILE,
+    BLUEPRINT_FILES,
     DOMAIN,
     ISSUE_BRIDGE_UNREACHABLE,
     ISSUE_RELINK_REQUIRED,
@@ -31,9 +31,7 @@ from .conftest import WEBHOOK_ID
 
 BINARY = "binary_sensor.flusterpost_whatsapp_connected"
 STATUS = "sensor.flusterpost_status"
-BLUEPRINT_SRC = (
-    Path(__file__).parents[2] / "custom_components" / DOMAIN / "blueprints" / BLUEPRINT_FILE
-)
+BLUEPRINT_DIR = Path(__file__).parents[2] / "custom_components" / DOMAIN / "blueprints"
 
 
 async def _setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:
@@ -169,16 +167,25 @@ async def test_issues_removed_on_unload(
     assert ir.async_get(hass).async_get_issue(DOMAIN, ISSUE_BRIDGE_UNREACHABLE) is None
 
 
-async def test_blueprint_installed_once(
-    hass: HomeAssistant, config_entry: MockConfigEntry, mock_client
+@pytest.mark.parametrize(
+    ("language", "expected"),
+    [("de", "de"), ("de-CH", "de"), ("en", "en"), ("en-GB", "en"), ("fr", "en"), ("nl", "en")],
+)
+async def test_blueprint_installed_in_language(
+    hass: HomeAssistant, config_entry: MockConfigEntry, mock_client, language: str, expected: str
 ) -> None:
-    target = Path(hass.config.path("blueprints", "automation", DOMAIN, BLUEPRINT_FILE))
+    """Deutsch nur bei Deutsch, alle anderen Sprachen bekommen den englischen Blueprint."""
+    hass.config.language = language
+    folder = Path(hass.config.path("blueprints", "automation", DOMAIN))
     await _setup(hass, config_entry)
-    assert target.read_text(encoding="utf-8") == BLUEPRINT_SRC.read_text(encoding="utf-8")
+    installed = sorted(p.name for p in folder.glob("*.yaml"))
+    assert installed == [BLUEPRINT_FILES[expected]]
+    src = BLUEPRINT_DIR / BLUEPRINT_FILES[expected]
+    assert (folder / installed[0]).read_text(encoding="utf-8") == src.read_text(encoding="utf-8")
 
 
 async def test_blueprint_not_overwritten(hass: HomeAssistant) -> None:
-    target = Path(hass.config.path("blueprints", "automation", DOMAIN, BLUEPRINT_FILE))
+    target = Path(hass.config.path("blueprints", "automation", DOMAIN, BLUEPRINT_FILES["en"]))
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text("# eigene Änderung\n", encoding="utf-8")
     assert await async_setup_component(hass, DOMAIN, {})
@@ -186,14 +193,15 @@ async def test_blueprint_not_overwritten(hass: HomeAssistant) -> None:
     assert target.read_text(encoding="utf-8") == "# eigene Änderung\n"
 
 
+@pytest.mark.parametrize("lang", ["de", "en"])
 @pytest.mark.parametrize("notify_reconnect", [False, True])
-async def test_blueprint_is_valid(hass: HomeAssistant, notify_reconnect: bool) -> None:
+async def test_blueprint_is_valid(hass: HomeAssistant, notify_reconnect: bool, lang: str) -> None:
     """Blueprint-Schema und daraus erzeugte Automation sind für HA gültig."""
     assert await async_setup_component(hass, "homeassistant", {})
     # Companion-App-Integration laden, damit HA deren Geräte-Aktion „notify“ prüfen kann
     assert await async_setup_component(hass, "mobile_app", {})
     blueprint = models.Blueprint(
-        load_yaml(BLUEPRINT_SRC),
+        load_yaml(BLUEPRINT_DIR / BLUEPRINT_FILES[lang]),
         expected_domain="automation",
         schema=AUTOMATION_BLUEPRINT_SCHEMA,
     )
@@ -210,7 +218,7 @@ async def test_blueprint_is_valid(hass: HomeAssistant, notify_reconnect: bool) -
         blueprint,
         {
             "use_blueprint": {
-                "path": f"{DOMAIN}/{BLUEPRINT_FILE}",
+                "path": f"{DOMAIN}/{BLUEPRINT_FILES[lang]}",
                 "input": {
                     "connection_sensor": BINARY,
                     "notify_device": phone.id,

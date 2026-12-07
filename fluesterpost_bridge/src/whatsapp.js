@@ -20,6 +20,7 @@ import makeWASocket, {
 import QRCode from 'qrcode';
 
 import { HttpError, NotConnectedError, NotOnWhatsAppError, ValidationError } from './errors.js';
+import { t } from './i18n.js';
 
 const BACKOFF_MIN_MS = 2000;
 const BACKOFF_MAX_MS = 5 * 60 * 1000;
@@ -29,7 +30,7 @@ const BACKOFF_MAX_MS = 5 * 60 * 1000;
 /** "+49 171 1234567", "0049171…", "49171…" → "49171…". Wirft bei ungültiger Eingabe. */
 export function normalizeNumber(input) {
   if (typeof input !== 'string' && typeof input !== 'number') {
-    throw new ValidationError('Feld "to" fehlt oder ist ungültig');
+    throw new ValidationError(t('Feld "to" fehlt oder ist ungültig', 'Field "to" is missing or invalid'));
   }
   let n = String(input).trim();
   if (n.includes('@')) n = n.split('@')[0];
@@ -38,7 +39,10 @@ export function normalizeNumber(input) {
   else if (n.startsWith('00')) n = n.slice(2);
   if (!/^\d{7,15}$/.test(n)) {
     throw new ValidationError(
-      `Ungültige Nummer "${input}". Bitte im internationalen Format ohne führende 0 angeben, z. B. 49171…`,
+      t(
+        `Ungültige Nummer "${input}". Bitte im internationalen Format ohne führende 0 angeben, z. B. 49171…`,
+        `Invalid number "${input}". Please use the international format without a leading 0, e.g. 49171…`,
+      ),
     );
   }
   return n;
@@ -47,12 +51,12 @@ export function normalizeNumber(input) {
 /** "1203…" oder "1203…@g.us" → "1203…@g.us". */
 export function toGroupJid(input) {
   if (typeof input !== 'string' || !input.trim()) {
-    throw new ValidationError('Feld "group_id" fehlt oder ist ungültig');
+    throw new ValidationError(t('Feld "group_id" fehlt oder ist ungültig', 'Field "group_id" is missing or invalid'));
   }
   const id = input.trim();
   const jid = id.endsWith('@g.us') ? id : `${id}@g.us`;
   if (!/^[\d-]+@g\.us$/.test(jid)) {
-    throw new ValidationError(`Ungültige Gruppen-ID "${input}"`);
+    throw new ValidationError(t(`Ungültige Gruppen-ID "${input}"`, `Invalid group ID "${input}"`));
   }
   return jid;
 }
@@ -112,9 +116,11 @@ export class RecentKeys {
 /** Emoji für eine Reaktion prüfen ('' = Reaktion entfernen). */
 export function normalizeEmoji(emoji) {
   if (emoji === undefined || emoji === null) return '👍';
-  if (typeof emoji !== 'string') throw new ValidationError('Feld "emoji" muss Text sein');
+  if (typeof emoji !== 'string') throw new ValidationError(t('Feld "emoji" muss Text sein', 'Field "emoji" must be text'));
   const value = emoji.trim();
-  if ([...value].length > 8) throw new ValidationError('Bitte nur ein einzelnes Emoji angeben');
+  if ([...value].length > 8) {
+    throw new ValidationError(t('Bitte nur ein einzelnes Emoji angeben', 'Please provide a single emoji only'));
+  }
   return value;
 }
 
@@ -430,14 +436,17 @@ export class WhatsAppClient extends EventEmitter {
   /** Mit einem Emoji auf eine bekannte Nachricht reagieren ('' entfernt die Reaktion). */
   async react(messageId, emoji) {
     if (typeof messageId !== 'string' || !messageId.trim()) {
-      throw new ValidationError('Feld "message_id" fehlt');
+      throw new ValidationError(t('Feld "message_id" fehlt', 'Field "message_id" is missing'));
     }
     const text = normalizeEmoji(emoji);
     const key = this.recentKeys.get(messageId.trim());
     if (!key) {
       throw new HttpError(
         404,
-        'Diese Nachricht ist der Bridge nicht (mehr) bekannt. Reagieren geht nur auf die letzten 500 Nachrichten seit dem letzten Start.',
+        t(
+          'Diese Nachricht ist der Bridge nicht (mehr) bekannt. Reagieren geht nur auf die letzten 500 Nachrichten seit dem letzten Start.',
+          'This message is not (or no longer) known to the bridge. Reactions only work for the last 500 messages since the last start.',
+        ),
         'unknown_message',
       );
     }

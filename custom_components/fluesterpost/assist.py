@@ -10,6 +10,7 @@ from homeassistant.core import Context, HomeAssistant
 from homeassistant.helpers import intent
 
 from .api import FluesterpostClient, FluesterpostError
+from .helpers import is_german
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -69,7 +70,11 @@ async def async_assist_reply(
         )
     except Exception:
         _LOGGER.exception("Assist konnte die Nachricht nicht verarbeiten")
-        speech = "Entschuldigung, Assist ist gerade nicht erreichbar."
+        speech = (
+            "Entschuldigung, Assist ist gerade nicht erreichbar."
+            if is_german(language)
+            else "Sorry, Assist is not available right now."
+        )
     else:
         if result.conversation_id:
             _conversations[conversation_key] = result.conversation_id
