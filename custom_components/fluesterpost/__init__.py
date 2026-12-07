@@ -43,9 +43,9 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     dst = Path(hass.config.path("blueprints", "automation", DOMAIN, name))
     try:
         if await hass.async_add_executor_job(_install_blueprint, src, dst):
-            _LOGGER.info("Blueprint angelegt: %s", dst)
+            _LOGGER.info("Created blueprint: %s", dst)
     except OSError as err:
-        _LOGGER.warning("Blueprint konnte nicht angelegt werden: %s", err)
+        _LOGGER.warning("Could not create the blueprint: %s", err)
 
     async_setup_services(hass)
     return True
@@ -122,4 +122,4 @@ async def async_remove_entry(hass: HomeAssistant, entry: FluesterpostConfigEntry
     try:
         await client.async_set_webhook(None)
     except FluesterpostError as err:
-        _LOGGER.debug("Webhook in der Bridge konnte nicht zurückgesetzt werden: %s", err)
+        _LOGGER.debug("Could not reset the webhook in the bridge: %s", err)

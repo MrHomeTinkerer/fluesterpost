@@ -103,7 +103,7 @@ def _handle_message(
     data = body["data"]
     if not is_sender_allowed(entry.options.get(CONF_ALLOWED_SENDERS, []), data):
         _LOGGER.debug(
-            "Nachricht von nicht erlaubtem Absender ignoriert (Nummer %s, LID %s, Gruppe %s)",
+            "Ignored message from a sender that is not allowed (number %s, LID %s, group %s)",
             data.get("sender_number"),
             data.get("sender_lid"),
             data.get("group_id"),

@@ -51,7 +51,7 @@ Flüsterpost besteht aus zwei Teilen:
 ## Funktionen
 
 - 📤 **Senden** an Nummern und Gruppen – Text, Bilder, Videos, Audio, Dokumente (per URL oder lokaler Datei, z. B. Kamera-Snapshot)
-- 🔔 **Benachrichtigungs-Entitäten** pro Empfänger (`notify.send_message`), mit Titel
+- 🔔 **Benachrichtigungs-Entitäten** pro Empfänger (`notify.send_message`), mit Titel; „nicht verfügbar“, solange WhatsApp getrennt ist
 - 📥 **Empfangen**: eingehende Nachrichten lösen das Ereignis `fluesterpost_message_received` aus – **nur von erlaubten Absendern**
 - 👍 **Reaktionen** in beide Richtungen: Home Assistant reagiert mit Emoji, und du kannst auf Rückfragen mit 👍/👎 antworten
 - 🤖 **Assist per WhatsApp** (optional): schreib deinem Zuhause wie dem Sprachassistenten, mit Stichwort, auch in Gruppen
@@ -321,7 +321,8 @@ Weitere Vorlagen: [`rueckfrage_mit_reaktion.yaml`](examples/de/rueckfrage_mit_re
 | Reaktion: „Nachricht nicht (mehr) bekannt“ | Nur die letzten 500 Nachrichten seit dem Start der App sind bekannt |
 | Home Assistant nutzt SSL direkt (`ssl_certificate`) | Die Webhook-URL `https://homeassistant:…` passt dann nicht zum Zertifikat – bekannte Einschränkung |
 
-Mehr Details: App-Option `log_level: debug`.
+Mehr Details: App-Option `log_level: debug`. Für Fehlerberichte: *Einstellungen → Geräte & Dienste → Flüsterpost → ⋮ →
+Diagnose herunterladen* – Schlüssel, Nummern und Namen sind darin unkenntlich gemacht.
 
 ## REST-API der Bridge
 

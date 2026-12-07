@@ -46,7 +46,7 @@ export function createUiApp({
       const now = Date.now();
       if (now - (lastWarned.get(ip) || 0) > 60000) {
         lastWarned.set(ip, now);
-        logger.warn({ ip }, 'Zugriff auf die Oberfläche von nicht erlaubter Adresse abgelehnt');
+        logger.warn({ ip }, 'Rejected access to the sidebar page from an address that is not allowed');
       }
       return res.status(403).send(say(req, 'Nur über Home Assistant erreichbar', 'Only reachable through Home Assistant'));
     }
@@ -94,7 +94,7 @@ export function createUiApp({
       const jid = await wa.resolveNumber(to);
       return wa.send(jid, { text });
     });
-    logger.info('Testnachricht über die Oberfläche gesendet');
+    logger.info('Test message sent from the sidebar page');
     res.json({ success: true, id });
   });
 
@@ -111,7 +111,7 @@ export function createUiApp({
     const values = features.update(changes); // wirft bei ungültigen Werten einen ValidationError
     logger.info(
       { assist: values.assist_enabled, keyword: Boolean(values.assist_keyword), groups: values.assist_groups },
-      'Einstellungen geändert',
+      'Settings changed',
     );
     res.json({ success: true, ...values });
   });
@@ -130,7 +130,7 @@ export function createUiApp({
     if (err instanceof HttpError) {
       return res.status(err.status).json({ success: false, error: err.text(languageOf(req)), code: err.code });
     }
-    logger.error({ err }, 'Fehler in der Oberfläche');
+    logger.error({ err }, 'Error in the sidebar page');
     return res.status(500).json({ success: false, error: err.message || say(req, 'Interner Fehler', 'Internal error') });
   });
 

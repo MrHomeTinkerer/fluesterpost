@@ -1,6 +1,8 @@
 # Änderungen
 
-## 0.6.0 (App) / 0.5.0 (Integration) – Englisch
+## 0.7.0 – Englisch, Qualität, Diagnose
+
+App und Integration haben ab jetzt **dieselbe Versionsnummer**.
 
 - **Deutsch und Englisch:** Ist Home Assistant auf Deutsch eingestellt, ist alles auf Deutsch, bei jeder
   anderen Sprache auf Englisch. Betrifft die Seite in der Seitenleiste (nach Sprache des HA-Profils),
@@ -13,9 +15,13 @@
   (`mypy --strict`), Testabdeckung 100 %, Status-Sensoren als Diagnose-Entitäten, gemeinsame Basis-Entität,
   Assist-Ersatzantwort aus den Übersetzungen
 - README: Abschnitte „Bekannte Einschränkungen“, „Unterstützte Konten“ und „Entfernen“
+- **Diagnose-Download** (*Geräte & Dienste → Flüsterpost → ⋮ → Diagnose herunterladen*), ohne Schlüssel,
+  Nummern oder Namen
+- Benachrichtigungs-Entitäten sind **nicht verfügbar**, solange die App nicht erreichbar oder WhatsApp getrennt ist
+- Protokoll-Meldungen von App und Integration auf Englisch
 
 
-## 0.5.0 (Add-on) / 0.4.0 (Integration) – erste Veröffentlichung
+## 0.5.0 (App) / 0.4.0 (Integration) – erste Veröffentlichung
 
 **Add-on „Flüsterpost Bridge“**
 - WhatsApp-Verbindung per QR-Code (Baileys 7), Sitzung bleibt über Neustarts erhalten

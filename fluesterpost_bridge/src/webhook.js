@@ -12,11 +12,11 @@ export async function postWebhook(url, body, { logger, retries = 3, timeoutMs = 
         signal: AbortSignal.timeout(timeoutMs),
       });
       if (res.ok) return true;
-      logger?.warn({ status: res.status, attempt }, 'Webhook antwortet mit Fehlerstatus');
+      logger?.warn({ status: res.status, attempt }, 'Webhook returned an error status');
       // 4xx (z. B. Webhook nicht registriert) wird nicht wiederholt.
       if (res.status >= 400 && res.status < 500) return false;
     } catch (err) {
-      logger?.warn({ err: err.message, attempt }, 'Webhook nicht erreichbar');
+      logger?.warn({ err: err.message, attempt }, 'Webhook not reachable');
     }
     if (attempt < retries) await sleep(1000 * 2 ** (attempt - 1));
   }

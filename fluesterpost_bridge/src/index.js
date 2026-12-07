@@ -16,8 +16,8 @@ const logger = pino({ level: config.logLevel, base: undefined, timestamp: pinoLo
 const { key: apiKey, source: apiKeySource } = resolveApiKey(config);
 if (apiKeySource !== 'option') {
   logger.info(
-    `API-Key${apiKeySource === 'generated' ? ' (neu erzeugt)' : ''}: ${apiKey}  ` +
-      '→ diesen Key in der Flüsterpost-Integration eintragen',
+    `API key${apiKeySource === 'generated' ? ' (newly generated)' : ''}: ${apiKey}  ` +
+      '→ enter this key in the Flüsterpost integration',
   );
 }
 
@@ -31,9 +31,9 @@ const wa = new WhatsAppClient({ sessionDir: config.sessionDir, logger, baileysLo
 
 wa.on('message', async (payload) => {
   const url = settings.webhookUrl;
-  logger.debug({ from: payload.sender_number || payload.sender_jid, group: payload.is_group }, 'Nachricht empfangen');
+  logger.debug({ from: payload.sender_number || payload.sender_jid, group: payload.is_group }, 'Message received');
   if (!url) {
-    logger.debug('Keine Webhook-URL gesetzt, Nachricht wird nicht weitergeleitet');
+    logger.debug('No webhook URL set, message is not forwarded');
     return;
   }
   // Die Integration entscheidet anhand von „assist“, ob Assist antworten soll
@@ -65,7 +65,7 @@ wa.on('status', async (status) => {
 
 const app = createApp({ wa, apiKey, queue, settings, logger });
 const server = app.listen(config.port, () => {
-  logger.info({ port: config.port }, 'Flüsterpost-Bridge läuft');
+  logger.info({ port: config.port }, 'Flüsterpost Bridge is running');
 });
 
 // Seitenleisten-Seite (Ingress)
@@ -79,16 +79,16 @@ const uiApp = createUiApp({
   allowedIps: [INGRESS_IP, ...config.uiExtraAllowedIps],
 });
 const uiServer = uiApp.listen(config.uiPort, () => {
-  logger.info({ port: config.uiPort }, 'Oberfläche für die Seitenleiste läuft');
+  logger.info({ port: config.uiPort }, 'Sidebar page is running');
 });
 
 wa.start().catch((err) => {
-  logger.fatal({ err }, 'WhatsApp-Verbindung konnte nicht gestartet werden');
+  logger.fatal({ err }, 'Could not start the WhatsApp connection');
   process.exit(1);
 });
 
 async function shutdown(signal) {
-  logger.info({ signal }, 'Beende Flüsterpost-Bridge');
+  logger.info({ signal }, 'Stopping Flüsterpost Bridge');
   server.close();
   uiServer.close();
   await wa.stop();

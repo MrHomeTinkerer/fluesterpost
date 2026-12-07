@@ -12,6 +12,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .api import FluesterpostError
 from .const import (
@@ -21,7 +22,7 @@ from .const import (
     RECIPIENT_GROUP,
     SUBENTRY_RECIPIENT,
 )
-from .coordinator import FluesterpostConfigEntry
+from .coordinator import FluesterpostConfigEntry, FluesterpostCoordinator
 from .helpers import format_message, is_german
 
 PARALLEL_UPDATES = 0
@@ -52,8 +53,11 @@ async def async_setup_entry(
         )
 
 
-class FluesterpostNotifyEntity(NotifyEntity):
-    """WhatsApp an einen festen Empfänger (Nummer oder Gruppe)."""
+class FluesterpostNotifyEntity(CoordinatorEntity[FluesterpostCoordinator], NotifyEntity):
+    """WhatsApp an einen festen Empfänger (Nummer oder Gruppe).
+
+    Nicht verfügbar, solange die App nicht erreichbar oder WhatsApp nicht verbunden ist.
+    """
 
     _attr_has_entity_name = True
     _attr_name = None
@@ -68,6 +72,7 @@ class FluesterpostNotifyEntity(NotifyEntity):
         hass_language: str | None = None,
     ) -> None:
         """Entity für einen Empfänger."""
+        super().__init__(entry.runtime_data.coordinator)
         self._entry = entry
         self._target: str = subentry.data[CONF_TARGET]
         self._is_group = subentry.data[CONF_RECIPIENT_TYPE] == RECIPIENT_GROUP
@@ -80,6 +85,11 @@ class FluesterpostNotifyEntity(NotifyEntity):
             name=f"WhatsApp {subentry.title}",
             via_device_id=bridge_device_id,
         )
+
+    @property
+    def available(self) -> bool:
+        """Verfügbar, wenn App erreichbar und WhatsApp verbunden ist."""
+        return self.coordinator.connected
 
     async def async_send_message(self, message: str, title: str | None = None) -> None:
         """Nachricht senden; der Titel wird fett vorangestellt."""

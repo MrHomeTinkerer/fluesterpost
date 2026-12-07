@@ -209,7 +209,7 @@ export function createApp({ wa, apiKey, queue, settings, logger, fetchImpl = fet
       throw new ValidationError(t(`Ungültige Webhook-URL "${url}"`, `Invalid webhook URL "${url}"`));
     }
     settings.setWebhookUrl(url || null);
-    logger.info({ source: settings.webhookSource }, url ? 'Webhook-URL gesetzt' : 'Webhook-URL zurückgesetzt');
+    logger.info({ source: settings.webhookSource }, url ? 'Webhook URL set' : 'Webhook URL cleared');
     res.json({ success: true, url: settings.webhookUrl, source: settings.webhookSource });
   });
 
@@ -229,7 +229,7 @@ export function createApp({ wa, apiKey, queue, settings, logger, fetchImpl = fet
     if (err.type === 'entity.too.large') {
       return res.status(413).json({ success: false, error: say(req, 'Anfrage zu groß', 'Request too large'), code: 'too_large' });
     }
-    logger.error({ err }, 'Unerwarteter Fehler');
+    logger.error({ err }, 'Unexpected error');
     return res
       .status(500)
       .json({ success: false, error: err.message || say(req, 'Interner Fehler', 'Internal error'), code: 'internal_error' });

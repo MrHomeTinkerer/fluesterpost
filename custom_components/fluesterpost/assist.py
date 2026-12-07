@@ -48,7 +48,7 @@ def _preferred_agent(hass: HomeAssistant) -> tuple[str | None, str]:
 
         pipeline = assist_pipeline.async_get_pipeline(hass)
     except Exception:
-        _LOGGER.debug("Bevorzugter Assistent nicht ermittelbar, nutze Standard")
+        _LOGGER.debug("Preferred assistant not available, using the default agent")
         return None, language
     pipeline_language = pipeline.conversation_language
     if pipeline_language and pipeline_language != "*":
@@ -81,7 +81,7 @@ async def async_assist_reply(
             agent_id=agent_id,
         )
     except Exception:
-        _LOGGER.exception("Assist konnte die Nachricht nicht verarbeiten")
+        _LOGGER.exception("Assist could not process the message")
         speech = await _async_unavailable_text(hass, language)
     else:
         if result.conversation_id:
@@ -91,12 +91,12 @@ async def async_assist_reply(
             try:
                 await client.async_react(data["id"], "👍")
             except FluesterpostError as err:
-                _LOGGER.warning("👍-Quittung nicht möglich, antworte mit Text: %s", err)
+                _LOGGER.warning("Could not confirm with 👍, replying with text: %s", err)
             else:
                 return
 
     if not speech.strip():
-        _LOGGER.debug("Assist hat keine Antwort geliefert")
+        _LOGGER.debug("Assist returned no reply")
         return
     try:
         if data.get("is_group"):
@@ -104,4 +104,4 @@ async def async_assist_reply(
         else:
             await client.async_send_message(data["sender_number"], speech)
     except FluesterpostError as err:
-        _LOGGER.warning("Antwort von Assist konnte nicht gesendet werden: %s", err)
+        _LOGGER.warning("Could not send the Assist reply: %s", err)

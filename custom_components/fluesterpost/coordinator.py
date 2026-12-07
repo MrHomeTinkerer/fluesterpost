@@ -151,7 +151,7 @@ class FluesterpostCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             try:
                 await self.client.async_set_webhook(self.webhook_url)
                 status["webhook_configured"] = True
-                _LOGGER.info("Webhook-URL erneut an die Bridge übergeben")
+                _LOGGER.info("Sent the webhook URL to the bridge again")
             except FluesterpostError as err:
-                _LOGGER.warning("Webhook-URL konnte nicht gesetzt werden: %s", err)
+                _LOGGER.warning("Could not set the webhook URL: %s", err)
         return status

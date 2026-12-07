@@ -52,7 +52,7 @@ Flüsterpost consists of two parts:
 ## Features
 
 - 📤 **Send** to numbers and groups – text, images, videos, audio, documents (by URL or local file, e.g. a camera snapshot)
-- 🔔 **Notify entities** per recipient (`notify.send_message`), with title
+- 🔔 **Notify entities** per recipient (`notify.send_message`), with title; unavailable while WhatsApp is disconnected
 - 📥 **Receive**: incoming messages fire the `fluesterpost_message_received` event – **only from allowed senders**
 - 👍 **Reactions** in both directions: Home Assistant reacts with an emoji, and you can answer questions with 👍/👎
 - 🤖 **Assist via WhatsApp** (optional): write to your home like to the voice assistant, with a keyword, also in groups
@@ -323,7 +323,8 @@ More templates: [`question_with_reaction.yaml`](examples/en/question_with_reacti
 | Reaction: “message not (or no longer) known” | Only the last 500 messages since the app started are known |
 | Home Assistant uses SSL directly (`ssl_certificate`) | The webhook URL `https://homeassistant:…` won't match the certificate – known limitation |
 
-More details: app option `log_level: debug`.
+More details: app option `log_level: debug`. For bug reports: *Settings → Devices & services → Flüsterpost → ⋮ →
+Download diagnostics* – keys, numbers and names are redacted.
 
 ## Bridge REST API
 

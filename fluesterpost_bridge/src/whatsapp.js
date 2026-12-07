@@ -177,7 +177,7 @@ export class WhatsAppClient extends EventEmitter {
    * sodass ein frischer QR-Code erscheint. Funktioniert auch ohne aktive Verbindung.
    */
   async logout() {
-    this.logger.warn('Abmeldung angefordert: Session wird gelöscht, ein neuer QR-Code folgt.');
+    this.logger.warn('Logout requested: deleting the session, a new QR code follows');
     clearTimeout(this.reconnectTimer);
     const sock = this.sock;
     this.sock = null;
@@ -190,7 +190,7 @@ export class WhatsAppClient extends EventEmitter {
       try {
         await sock.logout();
       } catch (err) {
-        this.logger.debug({ err: err.message }, 'Abmelden bei WhatsApp fehlgeschlagen, Session wird trotzdem gelöscht');
+        this.logger.debug({ err: err.message }, 'Logging out of WhatsApp failed, deleting the session anyway');
         try {
           await sock.end(undefined);
         } catch {
@@ -214,7 +214,7 @@ export class WhatsAppClient extends EventEmitter {
     try {
       ({ version } = await fetchLatestBaileysVersion());
     } catch (err) {
-      this.logger.debug({ err: err.message }, 'Aktuelle WA-Web-Version nicht abrufbar, nutze Baileys-Standard');
+      this.logger.debug({ err: err.message }, 'Could not fetch the current WhatsApp Web version, using the Baileys default');
     }
 
     const sock = makeWASocket({
@@ -230,12 +230,12 @@ export class WhatsAppClient extends EventEmitter {
     sock.ev.on('creds.update', saveCreds);
     sock.ev.on('connection.update', (update) => {
       this.#onConnectionUpdate(sock, update).catch((err) =>
-        this.logger.error({ err }, 'Fehler bei der Verarbeitung des Verbindungsstatus'),
+        this.logger.error({ err }, 'Error while handling the connection status'),
       );
     });
     sock.ev.on('messages.upsert', (event) => {
       this.#onMessages(sock, event).catch((err) =>
-        this.logger.error({ err }, 'Fehler bei der Verarbeitung eingehender Nachrichten'),
+        this.logger.error({ err }, 'Error while handling incoming messages'),
       );
     });
   }
@@ -247,7 +247,7 @@ export class WhatsAppClient extends EventEmitter {
       this.qr = qr;
       this.#setStatus('qr');
       const ascii = await QRCode.toString(qr, { type: 'terminal', small: true });
-      this.logger.info('Neuer QR-Code: In WhatsApp unter „Verknüpfte Geräte“ scannen (auch als Bild unter GET /qr)');
+      this.logger.info('New QR code: scan it in WhatsApp under “Linked devices” (also available on the Flüsterpost page)');
       process.stdout.write(`\n${ascii}\n`);
       this.emit('qr', qr);
     }
@@ -262,7 +262,7 @@ export class WhatsAppClient extends EventEmitter {
         name: sock.user?.name || sock.user?.notify || null,
       };
       this.#setStatus('connected');
-      this.logger.info({ number: this.me.number }, 'Mit WhatsApp verbunden');
+      this.logger.info({ number: this.me.number }, 'Connected to WhatsApp');
       return;
     }
 
@@ -272,7 +272,7 @@ export class WhatsAppClient extends EventEmitter {
       if (this.stopped) return;
 
       if (code === DisconnectReason.loggedOut) {
-        this.logger.warn('Von WhatsApp abgemeldet. Session wird gelöscht, ein neuer QR-Code folgt.');
+        this.logger.warn('Logged out by WhatsApp. Deleting the session, a new QR code follows');
         this.#setStatus('logged_out');
         await fs.rm(this.sessionDir, { recursive: true, force: true });
         this.attempt = 0;
@@ -282,21 +282,21 @@ export class WhatsAppClient extends EventEmitter {
 
       if (code === DisconnectReason.restartRequired) {
         // Normal direkt nach dem QR-Scan
-        this.logger.info('WhatsApp verlangt Neustart der Verbindung');
+        this.logger.info('WhatsApp requested a connection restart');
         this.#scheduleReconnect(0);
         return;
       }
 
       if (code === DisconnectReason.connectionReplaced) {
-        this.logger.error('Die Session wurde an anderer Stelle geöffnet (läuft die Bridge doppelt?)');
+        this.logger.error('The session was opened elsewhere (is the bridge running twice?)');
       } else if (code === DisconnectReason.forbidden) {
-        this.logger.error('WhatsApp verweigert den Zugriff (403). Die Nummer könnte gesperrt sein.');
+        this.logger.error('WhatsApp denied access (403). The number may be banned');
       }
 
       this.#setStatus('disconnected');
       const delay = backoffDelay(this.attempt);
       this.attempt += 1;
-      this.logger.warn({ code, delay_s: Math.round(delay / 1000) }, 'Verbindung getrennt, neuer Versuch folgt');
+      this.logger.warn({ code, delay_s: Math.round(delay / 1000) }, 'Disconnected, retrying');
       this.#scheduleReconnect(delay);
     }
   }
@@ -309,7 +309,7 @@ export class WhatsAppClient extends EventEmitter {
     }
     this.reconnectTimer = setTimeout(() => {
       this.#connect().catch((err) => {
-        this.logger.error({ err }, 'Verbindungsaufbau fehlgeschlagen');
+        this.logger.error({ err }, 'Connecting failed');
         this.#setStatus('disconnected');
         const next = backoffDelay(this.attempt);
         this.attempt += 1;
@@ -351,7 +351,7 @@ export class WhatsAppClient extends EventEmitter {
       try {
         pn = await sock.signalRepository?.lidMapping?.getPNForLID(lid);
       } catch (err) {
-        this.logger.debug({ err: err.message }, 'LID-Zuordnung fehlgeschlagen');
+        this.logger.debug({ err: err.message }, 'LID lookup failed');
       }
     }
     pn = pn ? jidNormalizedUser(pn) : null;

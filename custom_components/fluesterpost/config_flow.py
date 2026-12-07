@@ -86,7 +86,7 @@ async def _async_validate(hass: HomeAssistant, data: dict[str, Any]) -> dict[str
     except CannotConnect:
         return {"base": "cannot_connect"}
     except FluesterpostError:
-        _LOGGER.exception("Unerwarteter Fehler beim Prüfen der Bridge")
+        _LOGGER.exception("Unexpected error while checking the bridge")
         return {"base": "unknown"}
     return {}
 
@@ -280,7 +280,7 @@ class RecipientSubentryFlow(ConfigSubentryFlow):
             try:
                 groups = await runtime.client.async_get_groups()
             except FluesterpostError as err:
-                _LOGGER.debug("Gruppen konnten nicht geladen werden: %s", err)
+                _LOGGER.debug("Could not load groups: %s", err)
 
         if user_input is not None:
             group_id = normalize_group_id(user_input[CONF_TARGET])
