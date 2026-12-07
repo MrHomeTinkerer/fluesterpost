@@ -84,7 +84,8 @@ class FluesterpostClient:
 
     async def async_get_groups(self) -> list[dict[str, Any]]:
         """Gruppen mit ID und Namen."""
-        return (await self._request("GET", "/groups")).get("groups", [])
+        groups = (await self._request("GET", "/groups")).get("groups", [])
+        return groups if isinstance(groups, list) else []
 
     async def async_send_message(self, to: str, message: str) -> str | None:
         """Textnachricht an eine Nummer."""

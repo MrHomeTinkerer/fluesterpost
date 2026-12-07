@@ -5,13 +5,13 @@ from __future__ import annotations
 from typing import Any
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import BRIDGE_STATES, DOMAIN
+from .const import BRIDGE_STATES
 from .coordinator import FluesterpostConfigEntry, FluesterpostCoordinator
+from .entity import FluesterpostEntity
 
 PARALLEL_UPDATES = 0
 
@@ -25,22 +25,17 @@ async def async_setup_entry(
     async_add_entities([FluesterpostStatusSensor(entry.runtime_data.coordinator)])
 
 
-class FluesterpostStatusSensor(CoordinatorEntity[FluesterpostCoordinator], SensorEntity):
+class FluesterpostStatusSensor(FluesterpostEntity, SensorEntity):
     """Status der Bridge: verbunden, wartet auf QR-Code, getrennt usw."""
 
-    _attr_has_entity_name = True
     _attr_translation_key = "status"
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_options = BRIDGE_STATES
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
 
     def __init__(self, coordinator: FluesterpostCoordinator) -> None:
         """Sensor am Hauptgerät."""
-        super().__init__(coordinator)
-        entry = coordinator.config_entry
-        self._attr_unique_id = f"{entry.entry_id}_status"
-        self._attr_device_info = dr.DeviceInfo(
-            identifiers={(DOMAIN, entry.entry_id)},
-        )
+        super().__init__(coordinator, "status")
 
     @property
     def native_value(self) -> str | None:

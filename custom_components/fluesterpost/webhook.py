@@ -61,8 +61,9 @@ def async_register_webhook(
             body: dict[str, Any] = await request.json()
         except (ValueError, json.JSONDecodeError):
             return web.Response(status=400)
-        if isinstance(body.get("data"), dict):
-            handler = _HANDLERS.get(body.get("event"))
+        event = body.get("event")
+        if isinstance(body.get("data"), dict) and isinstance(event, str):
+            handler = _HANDLERS.get(event)
             if handler is not None:
                 handler(hass, entry, body)
         return web.Response(status=200)

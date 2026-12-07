@@ -6,13 +6,12 @@ from homeassistant.components.binary_sensor import (
     BinarySensorDeviceClass,
     BinarySensorEntity,
 )
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DOMAIN
 from .coordinator import FluesterpostConfigEntry, FluesterpostCoordinator
+from .entity import FluesterpostEntity
 
 PARALLEL_UPDATES = 0
 
@@ -26,23 +25,20 @@ async def async_setup_entry(
     async_add_entities([FluesterpostConnectedSensor(entry.runtime_data.coordinator)])
 
 
-class FluesterpostConnectedSensor(CoordinatorEntity[FluesterpostCoordinator], BinarySensorEntity):
-    """An = WhatsApp verbunden. Aus = abgemeldet, getrennt oder Add-on nicht erreichbar.
+class FluesterpostConnectedSensor(FluesterpostEntity, BinarySensorEntity):
+    """An = WhatsApp verbunden. Aus = abgemeldet, getrennt oder App nicht erreichbar.
 
     Bleibt bewusst auch dann verfügbar, wenn die Bridge nicht erreichbar ist (Zustand „aus“),
     damit eine einfache Automation auf „aus“ alle Fälle abdeckt.
     """
 
-    _attr_has_entity_name = True
     _attr_translation_key = "connected"
     _attr_device_class = BinarySensorDeviceClass.CONNECTIVITY
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
 
     def __init__(self, coordinator: FluesterpostCoordinator) -> None:
         """Sensor am Hauptgerät."""
-        super().__init__(coordinator)
-        entry = coordinator.config_entry
-        self._attr_unique_id = f"{entry.entry_id}_connected"
-        self._attr_device_info = dr.DeviceInfo(identifiers={(DOMAIN, entry.entry_id)})
+        super().__init__(coordinator, "connected")
 
     @property
     def available(self) -> bool:

@@ -9,6 +9,10 @@
 - Englische README (`README.en.md`), zweisprachige App-Doku und -Beschreibung
 - Neue Begriffe von Home Assistant 2026.12: **App** statt Add-on, **Marketplace** statt HACS
 - Eigene Meldung, wenn eine Datei für `send_media` größer als 50 MB ist
+- Qualität nach der Home-Assistant-Checkliste: `probatio` statt `voluptuous` (HA 2026.12), strikt typgeprüft
+  (`mypy --strict`), Testabdeckung 100 %, Status-Sensoren als Diagnose-Entitäten, gemeinsame Basis-Entität,
+  Assist-Ersatzantwort aus den Übersetzungen
+- README: Abschnitte „Bekannte Einschränkungen“, „Unterstützte Konten“ und „Entfernen“
 
 
 ## 0.5.0 (Add-on) / 0.4.0 (Integration) – erste Veröffentlichung

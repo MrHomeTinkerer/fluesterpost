@@ -8,8 +8,10 @@ from typing import Any
 from homeassistant.components import conversation
 from homeassistant.core import Context, HomeAssistant
 from homeassistant.helpers import intent
+from homeassistant.helpers.translation import async_get_translations
 
 from .api import FluesterpostClient, FluesterpostError
+from .const import DOMAIN
 from .helpers import is_german
 
 _LOGGER = logging.getLogger(__name__)
@@ -17,6 +19,16 @@ _LOGGER = logging.getLogger(__name__)
 # Gesprächs-IDs pro Chat, damit Rückfragen („Welches Licht?“) funktionieren.
 # HA beendet Gespräche nach 5 Minuten Ruhe selbst; eine abgelaufene ID ist harmlos.
 _conversations: dict[str, str] = {}
+
+
+async def _async_unavailable_text(hass: HomeAssistant, language: str | None) -> str:
+    """Ersatzantwort aus strings.json – Deutsch nur bei Deutsch, sonst Englisch."""
+    lang = "de" if is_german(language) else "en"
+    translations = await async_get_translations(hass, lang, "exceptions", [DOMAIN])
+    return translations.get(
+        f"component.{DOMAIN}.exceptions.assist_unavailable.message",
+        "Sorry, Assist is not available right now.",
+    )
 
 
 def _is_executed_command(response: intent.IntentResponse) -> bool:
@@ -70,11 +82,7 @@ async def async_assist_reply(
         )
     except Exception:
         _LOGGER.exception("Assist konnte die Nachricht nicht verarbeiten")
-        speech = (
-            "Entschuldigung, Assist ist gerade nicht erreichbar."
-            if is_german(language)
-            else "Sorry, Assist is not available right now."
-        )
+        speech = await _async_unavailable_text(hass, language)
     else:
         if result.conversation_id:
             _conversations[conversation_key] = result.conversation_id

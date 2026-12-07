@@ -38,6 +38,9 @@ Flüsterpost consists of two parts:
 - [Assist via WhatsApp](#assist-via-whatsapp)
 - [Monitoring the connection](#monitoring-the-connection)
 - [Example automations](#example-automations)
+- [Known limitations](#known-limitations)
+- [Supported accounts](#supported-accounts)
+- [Removal](#removal)
 - [Security and privacy](#security-and-privacy)
 - [Troubleshooting](#troubleshooting)
 - [Bridge REST API](#bridge-rest-api)
@@ -269,6 +272,33 @@ actions:
 More templates: [`question_with_reaction.yaml`](examples/en/question_with_reaction.yaml) (question with 👍/👎),
 [`temperature_in_room.yaml`](examples/en/temperature_in_room.yaml) (Assist sentences for temperature sensors).
 
+## Known limitations
+
+- **Unofficial interface:** WhatsApp may ban the number; changes on WhatsApp's side can break Flüsterpost
+  temporarily until Baileys is updated.
+- **One WhatsApp account per Home Assistant** (one bridge, one integration).
+- The phone with the number must be **online about every 14 days**, otherwise WhatsApp unlinks the bridge.
+- **Receiving:** text and captions. Images, voice messages and files themselves are not stored.
+- **Reactions** only for the last 500 messages since the app started.
+- **The app** needs Home Assistant OS or Supervised (Home Assistant Container has no apps).
+- **Home Assistant with its own SSL certificate** (`ssl_certificate`): the internal webhook URL won't match the certificate.
+- The **built-in assistant** only understands fixed sentence patterns (see Assist sentences); free-form sentences need an AI agent.
+
+## Supported accounts
+
+- Regular **WhatsApp accounts** and accounts of the **WhatsApp Business app**, linked as a “linked device”.
+- **Not** Meta's WhatsApp Business **API** (Cloud API).
+
+## Removal
+
+1. **Integration:** *Settings → Devices & services → Flüsterpost → ⋮ → Delete*.
+   The webhook URL in the bridge is reset automatically.
+2. Installed via the Marketplace: there **Flüsterpost → Uninstall**; otherwise delete the folder
+   `custom_components/fluesterpost`. Then restart Home Assistant.
+3. **App:** *Settings → Apps → Flüsterpost Bridge → Uninstall* (also deletes the stored WhatsApp session).
+4. **On the phone:** WhatsApp → *Settings → Linked devices* → **log out** the device (Chrome/Ubuntu).
+5. Optional: delete your own automations and the blueprint under *Settings → Automations & scenes → Blueprints*.
+
 ## Security and privacy
 
 - Everything runs **locally** in your Home Assistant. Messages go directly between the bridge and WhatsApp.
@@ -328,7 +358,7 @@ fluesterpost/
 ```
 
 - **Bridge:** `cd fluesterpost_bridge && npm ci && npm test && npm run lint`
-- **Integration:** `ruff check . && ruff format --check .` and the tests with
+- **Integration:** `ruff check . && ruff format --check .`, `mypy custom_components/fluesterpost` (strict, see `mypy.ini`) and the tests with
   `pytest-homeassistant-custom-component`. Home Assistant 2026.12 replaces `httpx` with `httpx2`,
   so load Home Assistant before pytest: `python -c "import homeassistant, sys, pytest; sys.exit(pytest.main())"`
 

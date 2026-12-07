@@ -16,7 +16,7 @@ from homeassistant.config_entries import (
     SubentryFlowResult,
 )
 from homeassistant.const import CONF_API_KEY, CONF_HOST, CONF_NAME, CONF_PORT
-from homeassistant.core import callback
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
     NumberSelector,
@@ -30,7 +30,7 @@ from homeassistant.helpers.selector import (
     TextSelectorConfig,
     TextSelectorType,
 )
-import voluptuous as vol
+import probatio as vol
 
 from .api import CannotConnect, FluesterpostClient, FluesterpostError, InvalidAuth
 from .const import (
@@ -70,7 +70,7 @@ REAUTH_SCHEMA = vol.Schema(
 )
 
 
-async def _async_validate(hass, data: dict[str, Any]) -> dict[str, str]:
+async def _async_validate(hass: HomeAssistant, data: dict[str, Any]) -> dict[str, str]:
     """Verbindung zur Bridge prüfen. Gibt Fehler-Dict für das Formular zurück."""
     client = FluesterpostClient(
         async_get_clientsession(hass),
@@ -297,6 +297,7 @@ class RecipientSubentryFlow(ConfigSubentryFlow):
                     unique_id=group_id,
                 )
 
+        target_selector: SelectSelector | TextSelector
         if groups:
             target_selector = SelectSelector(
                 SelectSelectorConfig(

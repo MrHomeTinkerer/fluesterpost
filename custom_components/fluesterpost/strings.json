@@ -239,6 +239,9 @@
     },
     "file_too_large": {
       "message": "{file} is larger than 50 MB."
+    },
+    "assist_unavailable": {
+      "message": "Sorry, Assist is not available right now."
     }
   },
   "issues": {
