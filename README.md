@@ -1,8 +1,5 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="custom_components/fluesterpost/brand/dark_logo@2x.png">
-    <img alt="Flüsterpost" src="custom_components/fluesterpost/brand/logo@2x.png" width="420">
-  </picture>
+  <img alt="Flüsterpost" src="docs/logo.png" width="420">
 </p>
 
 # Flüsterpost
