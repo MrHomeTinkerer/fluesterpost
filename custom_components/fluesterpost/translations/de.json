@@ -3,14 +3,14 @@
     "step": {
       "user": {
         "title": "Flüsterpost-Bridge verbinden",
-        "description": "Verbindet Home Assistant mit der App Flüsterpost Bridge. Der Webhook für eingehende Nachrichten wird automatisch eingerichtet.",
+        "description": "Verbindet Home Assistant mit der App Flüsterpost Bridge. Die App muss installiert und gestartet sein. Noch nicht installiert? [App-Repository hinzufügen]({add_app_url}), dann unter Einstellungen → Apps die App Flüsterpost Bridge installieren und starten. Der Webhook für eingehende Nachrichten wird automatisch eingerichtet.",
         "data": {
           "host": "Host",
           "port": "Port",
           "api_key": "API-Schlüssel"
         },
         "data_description": {
-          "host": "Hostname der App Flüsterpost Bridge. Normalerweise local-fluesterpost-bridge.",
+          "host": "Hostname der App Flüsterpost Bridge. Wird automatisch erkannt, wenn die App installiert ist.",
           "port": "Port der REST-API der Bridge. Normalerweise 8099.",
           "api_key": "Steht auf der Seite „Flüsterpost“ in der Seitenleiste und im Protokoll der App."
         }
@@ -23,10 +23,11 @@
           "api_key": "API-Schlüssel"
         },
         "data_description": {
-          "host": "Hostname der App Flüsterpost Bridge. Normalerweise local-fluesterpost-bridge.",
+          "host": "Hostname der App Flüsterpost Bridge. Wird automatisch erkannt, wenn die App installiert ist.",
           "port": "Port der REST-API der Bridge. Normalerweise 8099.",
           "api_key": "Steht auf der Seite „Flüsterpost“ in der Seitenleiste und im Protokoll der App."
-        }
+        },
+        "description": "Die App Flüsterpost Bridge muss installiert und gestartet sein. Noch nicht installiert? [App-Repository hinzufügen]({add_app_url})."
       },
       "reauth_confirm": {
         "title": "API-Schlüssel ungültig",
@@ -39,7 +40,9 @@
     "error": {
       "cannot_connect": "Bridge nicht erreichbar. Läuft die App?",
       "invalid_auth": "Ungültiger API-Schlüssel",
-      "unknown": "Unerwarteter Fehler"
+      "unknown": "Unerwarteter Fehler",
+      "app_not_installed": "Die App Flüsterpost Bridge ist nicht installiert. Bitte zuerst die App installieren und starten (Link oben).",
+      "app_not_running": "Die App Flüsterpost Bridge ist installiert, läuft aber nicht. Bitte unter Einstellungen → Apps starten."
     },
     "abort": {
       "already_configured": "Bereits eingerichtet",

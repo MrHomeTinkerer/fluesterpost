@@ -15,12 +15,15 @@ No GREEN-API, no third-party servers, no Meta Business account.
 > WhatsApp may **ban** numbers connected this way. Preferably use a **secondary number**,
 > not your main number. Use at your own risk. This project is not affiliated with WhatsApp or Meta.
 
-Flüsterpost consists of two parts:
+Flüsterpost consists of two parts – **you need both**:
 
 | Part | What it does |
 |---|---|
 | **App “Flüsterpost Bridge”** (formerly “add-on”) | Links to WhatsApp via QR code (like WhatsApp Web) and provides a local REST API. Comes with its own page in the sidebar. |
 | **Integration “Flüsterpost”** | Brings WhatsApp into Home Assistant: notifications, actions, events, sensors – all set up through the UI. |
+
+If one of them is missing, the other points it out: the app's page shows “One more step: set up the integration”,
+and the integration's setup dialog tells you whether the app is not installed or not running.
 
 **Languages:** If Home Assistant is set to German, everything is in German; for every other language it is in English.
 
@@ -106,7 +109,9 @@ Or manually:
 2. **Copy the API key:** on the same page under **API key** → “Copy”.
    (It is also shown in the app log.)
 3. **Add the integration:** **Settings → Devices & services → Add integration → Flüsterpost**.
-   Host (`local-fluesterpost-bridge`) and port (`8099`) are prefilled, just enter the API key.
+   Host and port (`8099`) are prefilled – the integration detects the host from the installed app
+   (installed locally: `local-fluesterpost-bridge`, from GitHub: `<id>-fluesterpost-bridge`). Just enter the API key.
+   If the app is missing or not running, the dialog says so and links to the installation.
    The integration sets up the webhook for incoming messages by itself.
 4. **Add recipients:** in the integration choose **“Add recipient”** → *Phone number* or *Group*
    (groups are picked from a list). Each recipient gets its own entity, e.g. `notify.whatsapp_me`.

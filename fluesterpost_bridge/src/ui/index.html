@@ -140,6 +140,17 @@
     color: var(--text);
   }
   .legend.warn { color: var(--warn); }
+  .setup {
+    background: color-mix(in srgb, var(--warn) 12%, var(--card));
+    border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--line));
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    font-size: 14px;
+  }
+  .setup ol { margin: 8px 0 6px; padding-left: 20px; }
+  .setup li { margin-bottom: 4px; }
+  .setup a { color: var(--accent); font-weight: 600; }
   /* Sprache: nur Elemente der aktiven Sprache zeigen */
   body[data-ui-lang="de"] [data-lang="en"], body[data-ui-lang="en"] [data-lang="de"] { display: none !important; }
 </style>
@@ -172,6 +183,34 @@
       <div class="tag"><span data-lang="de">Home Assistant flüstert, WhatsApp kommt an.</span><span data-lang="en">Home Assistant whispers, WhatsApp delivers.</span></div>
     </div>
   </header>
+
+  <!-- Erscheint, solange die Integration noch keine Verbindung (Webhook) eingerichtet hat -->
+  <section class="setup hidden" id="setup-banner">
+    <div data-lang="de">
+      <b>Noch ein Schritt: die Integration einrichten.</b> Die App allein reicht nicht – erst die
+      Integration „Flüsterpost“ bringt WhatsApp in Benachrichtigungen und Automationen.
+      <ol>
+        <li>Integration installieren: <a href="/marketplace" target="_top">Marketplace</a> öffnen → ⋮ →
+          benutzerdefiniertes Repository <code>https://github.com/MrHomeTinkerer/fluesterpost</code>,
+          Kategorie <b>Integration</b> → installieren → Home Assistant neu starten.</li>
+        <li><a href="/_my_redirect/config_flow_start?domain=fluesterpost" target="_top">Integration hinzufügen</a>
+          und den <b>API-Schlüssel</b> von dieser Seite eintragen.</li>
+      </ol>
+      <span class="muted">Dieser Hinweis verschwindet, sobald die Integration verbunden ist.</span>
+    </div>
+    <div data-lang="en">
+      <b>One more step: set up the integration.</b> The app alone is not enough – the
+      “Flüsterpost” integration brings WhatsApp into notifications and automations.
+      <ol>
+        <li>Install the integration: open the <a href="/marketplace" target="_top">Marketplace</a> → ⋮ →
+          custom repository <code>https://github.com/MrHomeTinkerer/fluesterpost</code>,
+          category <b>Integration</b> → install → restart Home Assistant.</li>
+        <li><a href="/_my_redirect/config_flow_start?domain=fluesterpost" target="_top">Add the integration</a>
+          and enter the <b>API key</b> from this page.</li>
+      </ol>
+      <span class="muted">This notice disappears as soon as the integration is connected.</span>
+    </div>
+  </section>
 
   <div class="grid">
     <section class="card" id="card-status">
@@ -211,7 +250,7 @@
       </div>
       <div class="msg" id="key-msg"></div>
       <dl>
-        <dt><span data-lang="de">Adresse</span><span data-lang="en">Address</span></dt><dd class="mono">http://local-fluesterpost-bridge:8099</dd>
+        <dt><span data-lang="de">Adresse</span><span data-lang="en">Address</span></dt><dd class="mono" id="d-address">http://local-fluesterpost-bridge:8099</dd>
       </dl>
     </section>
 
@@ -865,6 +904,9 @@ actions:
         ? T(s.webhook_source === 'runtime' ? 'wh_runtime' : 'wh_option')
         : T('wh_none');
       $('d-queue').textContent = String(s.queue_length);
+      // Hinweis „Integration einrichten“, solange die Integration keinen Webhook gesetzt hat
+      $('setup-banner').classList.toggle('hidden', Boolean(s.webhook_url));
+      if (s.hostname) $('d-address').textContent = `http://${s.hostname}:8099`;
 
       const showQr = !s.connected && s.has_qr;
       $('card-qr').classList.toggle('hidden', !showQr);

@@ -3,14 +3,14 @@
     "step": {
       "user": {
         "title": "Connect Flüsterpost Bridge",
-        "description": "Connect Home Assistant to the Flüsterpost Bridge app. The webhook for incoming messages is set up automatically.",
+        "description": "Connects Home Assistant to the Flüsterpost Bridge app. The app must be installed and running. Not installed yet? [Add the app repository]({add_app_url}), then install and start the Flüsterpost Bridge app under Settings → Apps. The webhook for incoming messages is set up automatically.",
         "data": {
           "host": "Host",
           "port": "Port",
           "api_key": "API key"
         },
         "data_description": {
-          "host": "Hostname of the Flüsterpost Bridge app. Usually local-fluesterpost-bridge.",
+          "host": "Hostname of the Flüsterpost Bridge app. Detected automatically when the app is installed.",
           "port": "Port of the bridge REST API. Usually 8099.",
           "api_key": "Shown on the Flüsterpost page in the sidebar and in the app log."
         }
@@ -23,10 +23,11 @@
           "api_key": "API key"
         },
         "data_description": {
-          "host": "Hostname of the Flüsterpost Bridge app. Usually local-fluesterpost-bridge.",
+          "host": "Hostname of the Flüsterpost Bridge app. Detected automatically when the app is installed.",
           "port": "Port of the bridge REST API. Usually 8099.",
           "api_key": "Shown on the Flüsterpost page in the sidebar and in the app log."
-        }
+        },
+        "description": "The Flüsterpost Bridge app must be installed and running. Not installed yet? [Add the app repository]({add_app_url})."
       },
       "reauth_confirm": {
         "title": "API key no longer valid",
@@ -39,7 +40,9 @@
     "error": {
       "cannot_connect": "Cannot reach the bridge. Is the app running?",
       "invalid_auth": "Invalid API key",
-      "unknown": "Unexpected error"
+      "unknown": "Unexpected error",
+      "app_not_installed": "The Flüsterpost Bridge app is not installed. Please install and start the app first (link above).",
+      "app_not_running": "The Flüsterpost Bridge app is installed but not running. Please start it under Settings → Apps."
     },
     "abort": {
       "already_configured": "Already configured",

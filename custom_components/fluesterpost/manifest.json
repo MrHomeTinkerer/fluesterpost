@@ -2,7 +2,8 @@
   "domain": "fluesterpost",
   "name": "Flüsterpost",
   "after_dependencies": [
-    "assist_pipeline"
+    "assist_pipeline",
+    "hassio"
   ],
   "codeowners": [
     "@MrHomeTinkerer"
@@ -18,5 +19,5 @@
   "issue_tracker": "https://github.com/MrHomeTinkerer/fluesterpost/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.7.0"
+  "version": "0.7.1"
 }

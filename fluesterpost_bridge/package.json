@@ -1,6 +1,6 @@
 {
   "name": "fluesterpost-bridge",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Flüsterpost-Bridge: WhatsApp (Baileys) als lokale REST-API für Home Assistant",
   "type": "module",
   "main": "src/index.js",

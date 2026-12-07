@@ -14,7 +14,7 @@ Verbindet Home Assistant mit WhatsApp, ohne fremde Server.
 2. Auf dem Handy in WhatsApp: **Einstellungen → Verknüpfte Geräte → Gerät hinzufügen**
    und den QR-Code scannen.
 3. Der Status wechselt auf **Verbunden**.
-4. Die **Integration „Flüsterpost“** installieren (über den **Marketplace** oder von Hand) und unter
+4. **Wichtig – die App allein reicht nicht:** Die **Integration „Flüsterpost“** installieren (über den **Marketplace** oder von Hand) und unter
    **Einstellungen → Geräte & Dienste → Integration hinzufügen** einrichten.
    Dafür den **API-Schlüssel** von der Flüsterpost-Seite kopieren.
 
@@ -56,8 +56,9 @@ Die Seite ist nur für Administratoren sichtbar und nur über Home Assistant err
 - Reaktionen gehen auf die **letzten 500 Nachrichten** seit dem Start der App.
 - Die WhatsApp-Sitzung liegt unter `/data` und ist in Backups der App enthalten –
   Backups entsprechend schützen.
-- Innerhalb von Home Assistant ist die App unter `http://local-fluesterpost-bridge:8099` erreichbar
-  (REST-API mit `X-Api-Key`).
+- Innerhalb von Home Assistant ist die App unter der Adresse erreichbar, die auf der Flüsterpost-Seite steht
+  (lokal installiert `http://local-fluesterpost-bridge:8099`, aus GitHub `http://<kennung>-fluesterpost-bridge:8099`;
+  REST-API mit `X-Api-Key`). Die Integration erkennt sie automatisch.
 
 Ausführliche Anleitung: [README auf GitHub](https://github.com/MrHomeTinkerer/fluesterpost#readme)
 
@@ -79,7 +80,7 @@ Connects Home Assistant to WhatsApp, without third-party servers.
 2. On your phone in WhatsApp: **Settings → Linked devices → Link a device**
    and scan the QR code.
 3. The status changes to **Connected**.
-4. Install the **“Flüsterpost” integration** (via the **Marketplace** or manually) and set it up under
+4. **Important – the app alone is not enough:** install the **“Flüsterpost” integration** (via the **Marketplace** or manually) and set it up under
    **Settings → Devices & services → Add integration**.
    Copy the **API key** from the Flüsterpost page for this.
 
@@ -120,7 +121,8 @@ The page is only visible to administrators and only reachable through Home Assis
 - Reactions work for the **last 500 messages** since the app started.
 - The WhatsApp session is stored in `/data` and included in backups of the app –
   protect your backups accordingly.
-- Inside Home Assistant the app is reachable at `http://local-fluesterpost-bridge:8099`
-  (REST API with `X-Api-Key`).
+- Inside Home Assistant the app is reachable at the address shown on the Flüsterpost page
+  (installed locally `http://local-fluesterpost-bridge:8099`, from GitHub `http://<id>-fluesterpost-bridge:8099`;
+  REST API with `X-Api-Key`). The integration detects it automatically.
 
 Full guide: [README on GitHub](https://github.com/MrHomeTinkerer/fluesterpost/blob/main/README.en.md)

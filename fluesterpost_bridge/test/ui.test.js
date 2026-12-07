@@ -208,3 +208,13 @@ test('Standardtext der Testnachricht folgt der Sprache', async () => {
   await send('fr');
   assert.deepEqual(wa.sent.map((m) => m.content.text), ['Test von Flüsterpost 🐸', 'Test from Flüsterpost 🐸']);
 });
+
+test('Status nennt den echten Hostnamen; Hinweis „Integration einrichten“ ist auf der Seite', async () => {
+  const os = await import('node:os');
+  const s = await (await fetch(`${base}/api/status`)).json();
+  assert.equal(s.hostname, os.hostname());
+  const html = await (await fetch(`${base}/`)).text();
+  assert.match(html, /id="setup-banner"/);
+  assert.match(html, /href="\/_my_redirect\/config_flow_start\?domain=fluesterpost" target="_top"/);
+  assert.match(html, /href="\/marketplace" target="_top"/);
+});

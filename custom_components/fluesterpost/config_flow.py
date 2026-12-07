@@ -33,6 +33,7 @@ from homeassistant.helpers.selector import (
 import probatio as vol
 
 from .api import CannotConnect, FluesterpostClient, FluesterpostError, InvalidAuth
+from .bridge_app import ADD_APP_REPOSITORY_URL, AppState, async_find_bridge_app
 from .const import (
     CONF_ALLOWED_SENDERS,
     CONF_RECIPIENT_TYPE,
@@ -84,6 +85,12 @@ async def _async_validate(hass: HomeAssistant, data: dict[str, Any]) -> dict[str
     except InvalidAuth:
         return {"base": "invalid_auth"}
     except CannotConnect:
+        # Genauer sagen, woran es liegt, wenn der Supervisor die App kennt
+        app = async_find_bridge_app(hass)
+        if app.state is AppState.NOT_INSTALLED:
+            return {"base": "app_not_installed"}
+        if app.state is AppState.STOPPED:
+            return {"base": "app_not_running"}
         return {"base": "cannot_connect"}
     except FluesterpostError:
         _LOGGER.exception("Unexpected error while checking the bridge")
@@ -116,10 +123,16 @@ class FluesterpostConfigFlow(ConfigFlow, domain=DOMAIN):
                     data={**data, CONF_WEBHOOK_ID: webhook.async_generate_id()},
                     options={CONF_ALLOWED_SENDERS: []},
                 )
+        # Host der installierten App vorschlagen (lokal: local-fluesterpost-bridge,
+        # aus einem Repository: <kennung>-fluesterpost-bridge)
+        suggested = user_input or {
+            CONF_HOST: async_find_bridge_app(self.hass).hostname or DEFAULT_HOST
+        }
         return self.async_show_form(
             step_id="user",
-            data_schema=self.add_suggested_values_to_schema(BRIDGE_SCHEMA, user_input or {}),
+            data_schema=self.add_suggested_values_to_schema(BRIDGE_SCHEMA, suggested),
             errors=errors,
+            description_placeholders={"add_app_url": ADD_APP_REPOSITORY_URL},
         )
 
     async def async_step_reconfigure(
@@ -139,6 +152,7 @@ class FluesterpostConfigFlow(ConfigFlow, domain=DOMAIN):
                 BRIDGE_SCHEMA, user_input or dict(entry.data)
             ),
             errors=errors,
+            description_placeholders={"add_app_url": ADD_APP_REPOSITORY_URL},
         )
 
     async def async_step_reauth(self, entry_data: dict[str, Any]) -> ConfigFlowResult:

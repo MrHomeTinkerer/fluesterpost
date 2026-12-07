@@ -1,5 +1,15 @@
 # Änderungen
 
+## 0.7.1 – App und Integration weisen aufeinander hin
+
+- **Seite der App:** Solange die Integration nicht verbunden ist, erscheint oben „Noch ein Schritt: die Integration
+  einrichten“ mit Links zum Marketplace und zum Hinzufügen der Integration.
+- **Einrichtungsdialog der Integration:** erkennt die installierte App über den Supervisor, füllt den richtigen Host aus
+  (auch bei Installation aus GitHub: `<kennung>-fluesterpost-bridge`) und meldet genau, ob die App nicht installiert
+  ist oder nicht läuft – mit Link zum Hinzufügen des App-Repositorys.
+- Die Seite der App zeigt ihre tatsächliche interne Adresse.
+
+
 ## 0.7.0 – Englisch, Qualität, Diagnose
 
 App und Integration haben ab jetzt **dieselbe Versionsnummer**.

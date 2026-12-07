@@ -3,6 +3,7 @@
 // um die Anmeldung, deshalb braucht diese Seite keinen API-Key.
 
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -67,6 +68,8 @@ export function createUiApp({
       name: wa.me?.name ?? null,
       queue_length: queue.length,
       webhook_url: settings.webhookUrl,
+      // Interner Hostname der App (lokal: local-fluesterpost-bridge, aus einem Repository: <kennung>-fluesterpost-bridge)
+      hostname: os.hostname(),
       webhook_source: settings.webhookSource,
     });
   });
