@@ -55,7 +55,7 @@
     "step": {
       "init": {
         "title": "Erlaubte Absender",
-        "description": "Nur Nachrichten von diesen Absendern lösen das Ereignis `fluesterpost_message_received` aus. Erlaubt sind Telefonnummern im internationalen Format (z. B. 49171…), Gruppen-IDs (…@g.us, dann darf jedes Mitglied der Gruppe) oder LIDs (…@lid). Eine leere Liste blockiert alle eingehenden Nachrichten.\n\nWebhook-URL, die die Bridge verwendet: `{webhook_url}`",
+        "description": "Nur Nachrichten von diesen Absendern lösen das Ereignis `fluesterpost_message_received` aus. Deine Empfänger kannst du direkt aus der Liste auswählen. Zusätzlich kannst du Telefonnummern im internationalen Format (z. B. 49171…), Gruppen-IDs (…@g.us, dann darf jedes Mitglied der Gruppe) oder LIDs (…@lid) eintippen. Eine leere Liste blockiert alle eingehenden Nachrichten.\n\nWebhook-URL, die die Bridge verwendet: `{webhook_url}`",
         "data": {
           "allowed_senders": "Erlaubte Absender"
         }

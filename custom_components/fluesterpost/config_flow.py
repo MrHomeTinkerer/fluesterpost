@@ -226,8 +226,13 @@ class FluesterpostOptionsFlow(OptionsFlow):
         }
         schema = vol.Schema(
             {
-                vol.Optional(CONF_ALLOWED_SENDERS, default=[]): TextSelector(
-                    TextSelectorConfig(multiple=True)
+                vol.Optional(CONF_ALLOWED_SENDERS, default=[]): SelectSelector(
+                    SelectSelectorConfig(
+                        options=self._sender_options(current[CONF_ALLOWED_SENDERS]),
+                        multiple=True,
+                        custom_value=True,
+                        mode=SelectSelectorMode.DROPDOWN,
+                    )
                 ),
             }
         )
@@ -237,6 +242,26 @@ class FluesterpostOptionsFlow(OptionsFlow):
             errors=errors,
             description_placeholders=placeholders,
         )
+
+    def _sender_options(self, selected: list[str]) -> list[SelectOptionDict]:
+        """Auswahl: angelegte Empfänger (mit Namen) und schon eingetragene Werte.
+
+        Gespeichert wird weiter die Nummer bzw. Gruppen-ID; der Name dient nur
+        der Anzeige. Eigene Werte (z. B. LIDs) kann man zusätzlich eintippen.
+        """
+        options: dict[str, SelectOptionDict] = {}
+        for sub in self.config_entry.subentries.values():
+            target: str = sub.data[CONF_TARGET]
+            if sub.data.get(CONF_RECIPIENT_TYPE) == RECIPIENT_GROUP:
+                label = f"{sub.title} 👥"
+            else:
+                label = f"{sub.title} (+{target})"
+            options[target] = SelectOptionDict(value=target, label=label)
+        for value in selected:
+            text = str(value).strip()
+            if text and text not in options:
+                options[text] = SelectOptionDict(value=text, label=text)
+        return list(options.values())
 
 
 class RecipientSubentryFlow(ConfigSubentryFlow):

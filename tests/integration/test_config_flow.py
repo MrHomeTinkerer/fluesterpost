@@ -121,6 +121,40 @@ async def test_options_flow(
     assert config_entry.options[CONF_ALLOWED_SENDERS] == ["120363000000000009@g.us", "491713333333"]
 
 
+async def test_options_flow_offers_recipients(
+    hass: HomeAssistant, config_entry: MockConfigEntry, mock_client
+) -> None:
+    """Angelegte Empfänger stehen mit Namen zur Auswahl, eigene Werte bleiben erhalten."""
+    config_entry.add_to_hass(hass)
+    hass.config_entries.async_update_entry(
+        config_entry, options={CONF_ALLOWED_SENDERS: ["491711111111", "123456789@lid"]}
+    )
+    await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    result = await hass.config_entries.options.async_init(config_entry.entry_id)
+    selector = next(v for k, v in result["data_schema"].schema.items() if k == CONF_ALLOWED_SENDERS)
+    assert selector.config["multiple"] is True
+    assert selector.config["custom_value"] is True
+    assert selector.config["options"] == [
+        {"value": "491711111111", "label": "Ich (+491711111111)"},
+        {"value": "120363000000000001@g.us", "label": "Familie 👥"},
+        {"value": "123456789@lid", "label": "123456789@lid"},
+    ]
+
+    # Gruppe aus den Empfängern anhaken → wird wie bisher gespeichert
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {CONF_ALLOWED_SENDERS: ["491711111111", "120363000000000001@g.us", "123456789@lid"]},
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert config_entry.options[CONF_ALLOWED_SENDERS] == [
+        "120363000000000001@g.us",
+        "123456789@lid",
+        "491711111111",
+    ]
+
+
 async def test_subentry_number(
     hass: HomeAssistant, config_entry: MockConfigEntry, mock_client
 ) -> None:

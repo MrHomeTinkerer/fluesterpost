@@ -55,7 +55,7 @@
     "step": {
       "init": {
         "title": "Allowed senders",
-        "description": "Only messages from these senders trigger the event `fluesterpost_message_received`. Enter phone numbers in international format (e.g. 49171…), group IDs (…@g.us, then every member of that group is allowed) or LIDs (…@lid). An empty list blocks all incoming messages.\n\nWebhook URL used by the bridge: `{webhook_url}`",
+        "description": "Only messages from these senders trigger the event `fluesterpost_message_received`. Your recipients can be picked directly from the list. You can also type phone numbers in international format (e.g. 49171…), group IDs (…@g.us, then every member of that group is allowed) or LIDs (…@lid). An empty list blocks all incoming messages.\n\nWebhook URL used by the bridge: `{webhook_url}`",
         "data": {
           "allowed_senders": "Allowed senders"
         }

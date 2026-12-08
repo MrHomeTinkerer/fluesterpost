@@ -115,8 +115,8 @@ Or manually:
    The integration sets up the webhook for incoming messages by itself.
 4. **Add recipients:** in the integration choose **“Add recipient”** → *Phone number* or *Group*
    (groups are picked from a list). Each recipient gets its own entity, e.g. `notify.whatsapp_me`.
-5. **Set allowed senders:** in the integration choose **“Configure”** → enter numbers (e.g. `15551234567`),
-   group IDs (`…@g.us`) or LIDs (`…@lid`). **Without an entry, no message reaches Home Assistant.**
+5. **Set allowed senders:** in the integration choose **“Configure”** → pick your recipients from the list
+   or type numbers (e.g. `15551234567`), group IDs (`…@g.us`) or LIDs (`…@lid`). **Without an entry, no message reaches Home Assistant.**
 
 ### App options
 

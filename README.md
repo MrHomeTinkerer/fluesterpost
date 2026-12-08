@@ -114,8 +114,8 @@ Oder von Hand:
    Den Webhook für eingehende Nachrichten richtet die Integration selbst ein.
 4. **Empfänger anlegen:** Bei der Integration **„Empfänger hinzufügen“** → *Telefonnummer* oder *Gruppe*
    (Gruppen werden aus einer Liste gewählt). Jeder Empfänger bekommt eine eigene Entität, z. B. `notify.whatsapp_ich`.
-5. **Erlaubte Absender festlegen:** Bei der Integration **„Konfigurieren“** → Nummern (z. B. `49171…`),
-   Gruppen-IDs (`…@g.us`) oder LIDs (`…@lid`) eintragen. **Ohne Eintrag kommt keine Nachricht in Home Assistant an.**
+5. **Erlaubte Absender festlegen:** Bei der Integration **„Konfigurieren“** → deine Empfänger aus der Liste
+   anhaken oder Nummern (z. B. `49171…`), Gruppen-IDs (`…@g.us`) bzw. LIDs (`…@lid`) eintippen. **Ohne Eintrag kommt keine Nachricht in Home Assistant an.**
 
 ### App-Optionen
 

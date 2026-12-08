@@ -3,6 +3,16 @@
 Deutsch und Englisch · German and English. App und Integration haben dieselbe Versionsnummer ·
 The app and the integration share one version number.
 
+## 0.7.3
+
+**Deutsch**
+- Integration: Bei „Erlaubte Absender“ (Optionen) stehen deine angelegten Empfänger jetzt mit Namen zur Auswahl. Nummern oder Gruppen-IDs muss man nicht mehr abtippen. Eigene Werte (Nummern, Gruppen-IDs, LIDs) kann man weiterhin eintippen.
+- App: keine Änderungen (gleiche Versionsnummer wie die Integration).
+
+**English**
+- Integration: “Allowed senders” (options) now lets you pick your recipients by name. No more typing numbers or group IDs. You can still type your own values (numbers, group IDs, LIDs).
+- App: no changes (same version number as the integration).
+
 ## 0.7.2
 
 **Deutsch**
