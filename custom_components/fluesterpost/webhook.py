@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 import json
 import logging
 from typing import Any
@@ -28,6 +28,7 @@ from .helpers import (
     build_reaction_event_data,
     is_sender_allowed,
 )
+from .push import async_push_devices, async_send_push
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -66,6 +67,8 @@ def async_register_webhook(
             handler = _HANDLERS.get(event)
             if handler is not None:
                 handler(hass, entry, body)
+            elif (responder := _RESPONDERS.get(event)) is not None:
+                return web.json_response(await responder(hass, body["data"]))
         return web.Response(status=200)
 
     webhook.async_register(
@@ -85,6 +88,26 @@ def _handle_status(
     hass: HomeAssistant, entry: FluesterpostConfigEntry, body: dict[str, Any]
 ) -> None:
     entry.runtime_data.coordinator.async_handle_status_push(body["data"])
+
+
+@callback
+def _handle_notify_settings(
+    hass: HomeAssistant, entry: FluesterpostConfigEntry, body: dict[str, Any]
+) -> None:
+    entry.runtime_data.coordinator.async_handle_notify_settings(body["data"])
+
+
+async def _respond_notify_devices(hass: HomeAssistant, data: dict[str, Any]) -> dict[str, Any]:
+    """Geräte zur Auswahl auf der Seite der App."""
+    return {"devices": async_push_devices(hass)}
+
+
+async def _respond_notify_test(hass: HomeAssistant, data: dict[str, Any]) -> dict[str, Any]:
+    """Test-Nachricht an die ausgewählten Geräte."""
+    devices = data.get("devices")
+    if not isinstance(devices, list):
+        devices = []
+    return await async_send_push(hass, [str(device) for device in devices], "test")
 
 
 @callback
@@ -134,6 +157,13 @@ def _handle_message(
 
 _HANDLERS: dict[str, Callable[[HomeAssistant, FluesterpostConfigEntry, dict[str, Any]], None]] = {
     "status": _handle_status,
+    "notify_settings": _handle_notify_settings,
     "reaction": _handle_reaction,
     "message": _handle_message,
+}
+
+# Ereignisse, bei denen die Bridge eine Antwort erwartet
+_RESPONDERS: dict[str, Callable[[HomeAssistant, dict[str, Any]], Awaitable[dict[str, Any]]]] = {
+    "notify_devices": _respond_notify_devices,
+    "notify_test": _respond_notify_test,
 }

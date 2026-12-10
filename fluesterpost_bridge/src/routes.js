@@ -104,7 +104,7 @@ export function buildMediaContent({ buffer, mimetype, filename }, caption) {
   return { document: buffer, mimetype, fileName: filename, caption: cap };
 }
 
-export function createApp({ wa, apiKey, queue, settings, logger, fetchImpl = fetch }) {
+export function createApp({ wa, apiKey, queue, settings, features, logger, fetchImpl = fetch }) {
   const app = express();
   app.disable('x-powered-by');
   app.use(express.json({ limit: '70mb' }));
@@ -131,6 +131,8 @@ export function createApp({ wa, apiKey, queue, settings, logger, fetchImpl = fet
       jid: wa.me?.jid ?? null,
       queue_length: queue.length,
       webhook_configured: Boolean(settings.webhookUrl),
+      // Die Integration verschickt die Push-Nachricht, damit sie auch ohne laufende App ankommt
+      notify: features.notifySettings(),
     });
   });
 

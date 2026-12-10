@@ -33,6 +33,17 @@ BRIDGE_STATES: Final = [
     "logged_out",
 ]
 
+# Zustände, in denen WhatsApp neu gekoppelt werden muss
+RELINK_STATES: Final = ("qr", "logged_out")
+
+# WhatsApp trennt die Leitung mehrmals am Tag für ein paar Sekunden. Erst wenn die Verbindung
+# länger weg ist, wird das angezeigt.
+OUTAGE_GRACE: Final = timedelta(seconds=60)
+
+# Push-Nachricht über die Home-Assistant-App (eingestellt auf der Seite der App)
+PUSH_CHECK_INTERVAL: Final = timedelta(seconds=30)
+PUSH_DEFAULT_DELAY: Final = 5  # Minuten
+
 # Service-Namen und Felder
 SERVICE_SEND_MESSAGE: Final = "send_message"
 SERVICE_SEND_GROUP_MESSAGE: Final = "send_group_message"

@@ -17,6 +17,7 @@ from .api import FluesterpostClient, FluesterpostError, InvalidAuth
 from .const import BLUEPRINT_FILES, CONF_WEBHOOK_ID, DOMAIN
 from .coordinator import FluesterpostConfigEntry, FluesterpostCoordinator, FluesterpostData
 from .helpers import is_german
+from .push import ConnectionMonitor
 from .services import async_setup_services
 from .webhook import async_register_webhook, build_webhook_url
 
@@ -80,6 +81,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: FluesterpostConfigEntry)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = FluesterpostData(client, coordinator, webhook_url)
     entry.async_on_unload(coordinator.async_start_issue_tracking())
+    entry.async_on_unload(ConnectionMonitor(hass, entry).async_start())
 
     entry.async_on_unload(async_register_webhook(hass, entry))
 

@@ -117,9 +117,23 @@ export const DEFAULT_FEATURES = Object.freeze({
   assist_keyword: '',
   assist_groups: false,
   assist_react: false,
+  // Push-Nachricht über die Home-Assistant-App, wenn WhatsApp länger weg ist
+  notify_enabled: false,
+  notify_devices: Object.freeze([]), // IDs, die die Integration vergibt
+  notify_delay: 5, // Minuten
+  notify_reconnect: false,
 });
 
 const MAX_KEYWORD_LENGTH = 30;
+const MAX_NOTIFY_DEVICES = 50;
+const MAX_NOTIFY_DELAY = 1440; // 24 Stunden
+
+function requireBoolean(value, name) {
+  if (typeof value !== 'boolean') {
+    throw new ValidationError(t(`"${name}" muss true oder false sein`, `"${name}" must be true or false`));
+  }
+  return value;
+}
 
 export class Features {
   constructor(dataDir) {
@@ -159,7 +173,40 @@ export class Features {
       throw new ValidationError(t('"assist_react" muss true oder false sein', '"assist_react" must be true or false'));
     }
     out.assist_react = input.assist_react;
+
+    out.notify_enabled = requireBoolean(input.notify_enabled, 'notify_enabled');
+    out.notify_reconnect = requireBoolean(input.notify_reconnect, 'notify_reconnect');
+    const devices = input.notify_devices;
+    if (
+      !Array.isArray(devices) ||
+      devices.length > MAX_NOTIFY_DEVICES ||
+      !devices.every((id) => typeof id === 'string' && /^[\w-]{1,64}$/.test(id))
+    ) {
+      throw new ValidationError(t('Ungültige Geräteauswahl', 'Invalid device selection'));
+    }
+    out.notify_devices = [...new Set(devices)];
+    const delay = input.notify_delay;
+    if (!Number.isInteger(delay) || delay < 1 || delay > MAX_NOTIFY_DELAY) {
+      throw new ValidationError(
+        t(
+          `Die Wartezeit muss zwischen 1 und ${MAX_NOTIFY_DELAY} Minuten liegen`,
+          `The delay must be between 1 and ${MAX_NOTIFY_DELAY} minutes`,
+        ),
+      );
+    }
+    out.notify_delay = delay;
     return out;
+  }
+
+  /** Einstellungen der Push-Nachricht, wie die Integration sie bekommt. */
+  notifySettings() {
+    const v = this.values;
+    return {
+      enabled: v.notify_enabled,
+      devices: [...v.notify_devices],
+      delay_minutes: v.notify_delay,
+      reconnect: v.notify_reconnect,
+    };
   }
 
   get() {

@@ -140,6 +140,9 @@
     color: var(--text);
   }
   .legend.warn { color: var(--warn); }
+  .devices { display: grid; gap: 10px; margin: 6px 0 4px; }
+  .devices .switch { font-weight: 500; overflow-wrap: anywhere; margin: 0; color: var(--text); }
+  #notify-settings[aria-disabled="true"] { opacity: 0.55; }
   .setup {
     background: color-mix(in srgb, var(--warn) 12%, var(--card));
     border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--line));
@@ -282,6 +285,38 @@
         </tr></thead>
         <tbody id="g-body"></tbody>
       </table>
+    </section>
+
+    <section class="card wide" id="card-notify">
+      <div class="row" style="justify-content:space-between; margin-bottom:6px">
+        <h2 style="margin:0">🔔 <span data-lang="de">Benachrichtigung, wenn WhatsApp weg ist</span><span data-lang="en">Notification when WhatsApp is disconnected</span></h2>
+        <span class="badge" id="notify-badge"></span>
+      </div>
+      <p class="muted" style="margin:0 0 12px" data-lang="de">
+        Du bekommst eine Nachricht über die Home-Assistant-App, wenn WhatsApp länger getrennt oder
+        abgemeldet ist oder diese App nicht mehr läuft.
+      </p>
+      <p class="muted" style="margin:0 0 12px" data-lang="en">
+        You get a notification through the Home Assistant app when WhatsApp is disconnected for a while
+        or logged out, or when this app is no longer running.
+      </p>
+      <label class="switch">
+        <input type="checkbox" id="notify-enabled"> <span data-lang="de">Benachrichtigung verwenden</span><span data-lang="en">Use notifications</span>
+      </label>
+      <div id="notify-settings" aria-disabled="true" style="margin-top:12px">
+        <div class="muted"><span data-lang="de">Schicken an</span><span data-lang="en">Send to</span></div>
+        <div class="devices" id="notify-devices"></div>
+        <div class="msg" id="notify-devices-msg"></div>
+        <label for="notify-delay"><span data-lang="de">Erst melden, wenn die Verbindung so lange weg ist</span><span data-lang="en">Only notify after the connection has been down for</span></label>
+        <select id="notify-delay"></select>
+        <label class="switch" style="margin-top:14px; font-weight:500">
+          <input type="checkbox" id="notify-reconnect"> <span data-lang="de">Auch melden, wenn die Verbindung wieder steht</span><span data-lang="en">Also notify when the connection is back</span>
+        </label>
+        <div class="row" style="margin-top:14px">
+          <button id="notify-test"><span data-lang="de">Test senden</span><span data-lang="en">Send test</span></button>
+        </div>
+      </div>
+      <div class="msg" id="notify-msg"></div>
     </section>
 
     <section class="card wide" id="card-assist">
@@ -516,7 +551,10 @@ actions:
           <p><b>Push aufs Handy, wenn WhatsApp getrennt ist:</b> Läuft z. B. die Anmeldung ab
             (WhatsApp meldet verknüpfte Geräte ab, wenn das Handy mit dieser Nummer etwa 14 Tage
             offline war) oder läuft die App nicht, bekommst du eine Nachricht über die
-            Home-Assistant-App. Dafür gibt es einen fertigen <b>Blueprint</b>, ganz ohne YAML:</p>
+            Home-Assistant-App. Am einfachsten geht das oben auf dieser Seite unter
+            <b>„Benachrichtigung, wenn WhatsApp weg ist“</b>.</p>
+          <p>Willst du den Ablauf selbst anpassen, gibt es stattdessen einen fertigen <b>Blueprint</b>
+            (nur eins von beidem einschalten, sonst kommt die Nachricht doppelt):</p>
           <ol>
             <li><b>Einstellungen → Automationen &amp; Szenen → Blueprints</b></li>
             <li><b>„Flüsterpost: WhatsApp getrennt“</b> anklicken</li>
@@ -540,7 +578,10 @@ actions:
           <p><b>Push notification when WhatsApp is disconnected:</b> If the login expires
             (WhatsApp unlinks devices when the phone with this number has been offline for about
             14 days) or the app is not running, you get a notification through the
-            Home Assistant app. There is a ready-made <b>blueprint</b> for this, no YAML needed:</p>
+            Home Assistant app. The easiest way is <b>“Notification when WhatsApp is disconnected”</b>
+            further up on this page.</p>
+          <p>If you want to customize what happens, there is a ready-made <b>blueprint</b> instead
+            (only use one of the two, otherwise you get the notification twice):</p>
           <ol>
             <li><b>Settings → Automations &amp; scenes → Blueprints</b></li>
             <li>Click <b>“Flüsterpost: WhatsApp disconnected”</b></li>
@@ -830,6 +871,11 @@ actions:
       logout_confirm: 'Wirklich abmelden? Danach muss der QR-Code neu gescannt werden.',
       logged_out: 'Abgemeldet. Der neue QR-Code erscheint gleich oben.',
       qr_alt: 'QR-Code zum Verbinden mit WhatsApp',
+      saved: 'Gespeichert.', minute: 'Minute', minutes: 'Minuten', hour: 'Stunde', hours: 'Stunden',
+      nt_on: 'Benachrichtigung ist eingeschaltet.', nt_off: 'Benachrichtigung ist ausgeschaltet.',
+      nt_need_device: 'Bitte noch mindestens ein Gerät auswählen.',
+      nt_none: 'Kein Gerät gefunden. Installiere die Home-Assistant-App auf dem Handy, melde dich an und erlaube Benachrichtigungen.',
+      nt_gone: 'Nicht mehr vorhandenes Gerät', nt_sent: 'Test gesendet ✓', nt_failed: 'Nicht zugestellt an: ',
     },
     en: {
       loading: 'Loading …', unreachable: 'Bridge not reachable',
@@ -853,6 +899,11 @@ actions:
       logout_confirm: 'Really log out? The QR code has to be scanned again afterwards.',
       logged_out: 'Logged out. The new QR code will appear above shortly.',
       qr_alt: 'QR code to link with WhatsApp',
+      saved: 'Saved.', minute: 'minute', minutes: 'minutes', hour: 'hour', hours: 'hours',
+      nt_on: 'Notifications are enabled.', nt_off: 'Notifications are disabled.',
+      nt_need_device: 'Please also select at least one device.',
+      nt_none: 'No device found. Install the Home Assistant app on your phone, log in and allow notifications.',
+      nt_gone: 'Device no longer available', nt_sent: 'Test sent ✓', nt_failed: 'Not delivered to: ',
     },
   };
   const T = (key) => MSG[LANG][key] ?? MSG.en[key] ?? key;
@@ -1078,7 +1129,95 @@ actions:
     }
     saveAssist({ assist_keyword: currentKeyword() }, T(currentKeyword() ? 'kw_saved' : 'kw_saved_none'));
   };
-  api('api/features').then(showAssist).catch(() => {});
+
+  // Benachrichtigung über die Home-Assistant-App
+  let notifyDevices = []; // [{ id, name }] von der Integration
+  let notifySelected = [];
+  function delayLabel(min) {
+    if (min % 60 === 0) return `${min / 60} ${T(min === 60 ? 'hour' : 'hours')}`;
+    return `${min} ${T(min === 1 ? 'minute' : 'minutes')}`;
+  }
+  function showNotify(f) {
+    notifySelected = f.notify_devices;
+    $('notify-enabled').checked = f.notify_enabled;
+    $('notify-reconnect').checked = f.notify_reconnect;
+    const delays = [...new Set([2, 5, 10, 15, 30, 60, 120, f.notify_delay])].sort((a, b) => a - b);
+    $('notify-delay').replaceChildren(...delays.map((min) => new Option(delayLabel(min), String(min))));
+    $('notify-delay').value = String(f.notify_delay);
+    $('notify-settings').setAttribute('aria-disabled', String(!f.notify_enabled));
+    const active = f.notify_enabled && notifySelected.length > 0;
+    $('notify-badge').textContent = T(active ? 'on' : 'off');
+    $('notify-badge').className = 'badge' + (active ? ' on' : '');
+    $('notify-test').disabled = notifySelected.length === 0;
+    showNotifyDevices();
+  }
+  function showNotifyDevices() {
+    // Ausgewählte, aber inzwischen gelöschte Geräte zeigen, damit man sie abwählen kann
+    const gone = notifyDevices.length
+      ? notifySelected.filter((id) => !notifyDevices.some((d) => d.id === id)).map((id) => ({ id, name: T('nt_gone') }))
+      : [];
+    $('notify-devices').replaceChildren(...[...notifyDevices, ...gone].map((d) => {
+      const label = document.createElement('label');
+      label.className = 'switch';
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.checked = notifySelected.includes(d.id);
+      box.onchange = () => {
+        const ids = box.checked ? [...notifySelected, d.id] : notifySelected.filter((id) => id !== d.id);
+        saveNotify({ notify_devices: ids }, T('saved'));
+      };
+      const name = document.createElement('span');
+      name.textContent = d.name;
+      label.append(box, name);
+      return label;
+    }));
+  }
+  async function loadNotifyDevices() {
+    setMsg($('notify-devices-msg'), T('loading'));
+    try {
+      notifyDevices = (await api('api/notify-devices')).devices;
+      setMsg($('notify-devices-msg'), notifyDevices.length ? '' : T('nt_none'));
+    } catch (err) {
+      setMsg($('notify-devices-msg'), err.message, 'bad');
+    }
+    showNotifyDevices();
+  }
+  async function saveNotify(changes, okText) {
+    try {
+      const f = await api('api/features', { method: 'PUT', body: JSON.stringify(changes) });
+      showNotify(f);
+      const incomplete = f.notify_enabled && !f.notify_devices.length;
+      setMsg($('notify-msg'), incomplete ? T('nt_need_device') : okText, incomplete ? 'bad' : 'ok');
+    } catch (err) {
+      setMsg($('notify-msg'), err.message, 'bad');
+      api('api/features').then(showNotify).catch(() => {});
+    }
+  }
+  $('notify-enabled').onchange = (e) => saveNotify(
+    { notify_enabled: e.target.checked }, T(e.target.checked ? 'nt_on' : 'nt_off'),
+  );
+  $('notify-delay').onchange = (e) => saveNotify({ notify_delay: Number(e.target.value) }, T('saved'));
+  $('notify-reconnect').onchange = (e) => saveNotify({ notify_reconnect: e.target.checked }, T('saved'));
+  $('notify-test').onclick = async () => {
+    $('notify-test').disabled = true;
+    setMsg($('notify-msg'), T('sending'));
+    try {
+      const r = await api('api/notify-test', { method: 'POST' });
+      if (r.failed.length) {
+        const names = r.failed.map((n) => (n === '?' ? T('nt_gone') : n));
+        setMsg($('notify-msg'), T('nt_failed') + names.join(', '), 'bad');
+      } else {
+        setMsg($('notify-msg'), T('nt_sent'), 'ok');
+      }
+    } catch (err) {
+      setMsg($('notify-msg'), err.message, 'bad');
+    } finally {
+      $('notify-test').disabled = notifySelected.length === 0;
+    }
+  };
+
+  api('api/features').then((f) => { showAssist(f); showNotify(f); }).catch(() => {});
+  loadNotifyDevices();
 
   // Beispiel-Automationen: Tabs
   document.querySelectorAll('[data-tab]').forEach((tab) => {

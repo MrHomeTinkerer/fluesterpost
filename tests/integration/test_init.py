@@ -3,6 +3,7 @@
 from pathlib import Path
 from unittest.mock import patch
 
+from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
@@ -12,7 +13,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry, async_
 from custom_components.fluesterpost.api import CannotConnect, FluesterpostError
 from custom_components.fluesterpost.const import DOMAIN, EVENT_MESSAGE_RECEIVED
 
-from .conftest import WEBHOOK_ID
+from .conftest import WEBHOOK_ID, pass_grace_period
 
 
 async def _setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:
@@ -253,10 +254,13 @@ async def test_coordinator_resets_webhook(
 
 
 async def test_sensor_unavailable_when_bridge_down(
-    hass: HomeAssistant, config_entry: MockConfigEntry, mock_client
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_client,
+    freezer: FrozenDateTimeFactory,
 ) -> None:
     await _setup(hass, config_entry)
     mock_client["status"].side_effect = CannotConnect("weg")
     await config_entry.runtime_data.coordinator.async_refresh()
-    await hass.async_block_till_done()
+    await pass_grace_period(hass, freezer)
     assert hass.states.get("sensor.flusterpost_status").state == "unavailable"

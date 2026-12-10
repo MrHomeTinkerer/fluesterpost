@@ -17,6 +17,7 @@ TO_REDACT = {
     CONF_WEBHOOK_ID,
     CONF_ALLOWED_SENDERS,
     CONF_TARGET,
+    "devices",
     "number",
     "name",
     "jid",

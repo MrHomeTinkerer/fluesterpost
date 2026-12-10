@@ -63,7 +63,7 @@ wa.on('status', async (status) => {
   await postWebhook(url, { event: 'status', data }, { logger, retries: 1 });
 });
 
-const app = createApp({ wa, apiKey, queue, settings, logger });
+const app = createApp({ wa, apiKey, queue, settings, features, logger });
 const server = app.listen(config.port, () => {
   logger.info({ port: config.port }, 'Flüsterpost Bridge is running');
 });

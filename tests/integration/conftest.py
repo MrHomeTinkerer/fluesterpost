@@ -3,14 +3,20 @@
 from __future__ import annotations
 
 from collections.abc import Generator
+from datetime import timedelta
 import shutil
 from unittest.mock import AsyncMock, patch
 
+from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import ConfigSubentryData
 from homeassistant.const import CONF_API_KEY, CONF_HOST, CONF_PORT
+from homeassistant.core import HomeAssistant
 from homeassistant.setup import async_setup_component
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    async_fire_time_changed,
+)
 
 from custom_components.fluesterpost.const import (
     CONF_ALLOWED_SENDERS,
@@ -18,6 +24,7 @@ from custom_components.fluesterpost.const import (
     CONF_TARGET,
     CONF_WEBHOOK_ID,
     DOMAIN,
+    OUTAGE_GRACE,
     RECIPIENT_GROUP,
     RECIPIENT_NUMBER,
     SUBENTRY_RECIPIENT,
@@ -34,6 +41,13 @@ STATUS_CONNECTED = {
 }
 
 WEBHOOK_ID = "abc123webhook"
+
+
+async def pass_grace_period(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    """Störung so lange bestehen lassen, dass sie angezeigt wird."""
+    freezer.tick(OUTAGE_GRACE + timedelta(seconds=1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
 
 
 @pytest.fixture(autouse=True)

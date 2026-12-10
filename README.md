@@ -58,7 +58,7 @@ und der Einrichtungsdialog der Integration meldet, ob die App nicht installiert 
 - 📥 **Empfangen**: eingehende Nachrichten lösen das Ereignis `fluesterpost_message_received` aus – **nur von erlaubten Absendern**
 - 👍 **Reaktionen** in beide Richtungen: Home Assistant reagiert mit Emoji, und du kannst auf Rückfragen mit 👍/👎 antworten
 - 🤖 **Assist per WhatsApp** (optional): schreib deinem Zuhause wie dem Sprachassistenten, mit Stichwort, auch in Gruppen
-- 🩺 **Verbindungsüberwachung**: Sensor, Reparatur-Meldungen und Blueprint für eine Push-Nachricht aufs Handy
+- 🩺 **Verbindungsüberwachung**: Sensor, Reparatur-Meldungen und Push-Nachricht aufs Handy, Geräte auf der Seite der App auswählbar
 - 🖥️ **Seite in der Seitenleiste**: QR-Code, Status, API-Schlüssel, Testnachricht, Gruppen-IDs, Beispiel-Automationen, Assist-Einstellungen
 - 🔁 **Neustarts ohne neuen QR-Code**, automatischer Wiederaufbau der Verbindung
 - 🐢 **Sende-Bremse**: höchstens eine Nachricht pro Sekunde (verringert das Sperrrisiko), Warteschlange statt Verlust
@@ -214,11 +214,15 @@ Optional, in der Seitenleiste ein- und ausschaltbar (Standard: aus). Dann beantw
 - **Sensor „Status“** (`connected`, `qr`, `connecting`, `disconnected`, `logged_out`, `starting`)
 - **Reparatur-Meldungen** unter *Einstellungen → Reparaturen*, wenn WhatsApp länger als 5 Minuten
   getrennt ist oder die App nicht erreichbar ist – sie verschwinden von selbst
-- **Blueprint „Flüsterpost: WhatsApp getrennt“**: Push-Nachricht aufs Handy (Home-Assistant-App), Gerät per Auswahl.
+- **Benachrichtigung aufs Handy:** Auf der Flüsterpost-Seite unter „Benachrichtigung, wenn WhatsApp weg ist“
+  die Geräte mit der Home-Assistant-App auswählen. Funktioniert auch, wenn die App Flüsterpost Bridge nicht mehr läuft.
+- **Blueprint „Flüsterpost: WhatsApp getrennt“** als Alternative für eigene Abläufe: Push-Nachricht aufs Handy (Home-Assistant-App), Gerät per Auswahl.
   Die Integration legt ihn automatisch unter *Einstellungen → Automationen & Szenen → Blueprints* an
   (auf Deutsch, wenn Home Assistant auf Deutsch eingestellt ist, sonst auf Englisch).
 
 Statusänderungen meldet die Bridge sofort, zusätzlich fragt die Integration alle 60 Sekunden nach.
+WhatsApp trennt die Verbindung mehrmals am Tag für ein paar Sekunden. Damit das den Verlauf nicht füllt, zeigen die
+Sensoren eine Trennung erst nach 60 Sekunden an („abgemeldet“ und „QR-Code“ sofort).
 
 ## Beispiel-Automationen
 

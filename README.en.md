@@ -59,7 +59,7 @@ and the integration's setup dialog tells you whether the app is not installed or
 - 📥 **Receive**: incoming messages fire the `fluesterpost_message_received` event – **only from allowed senders**
 - 👍 **Reactions** in both directions: Home Assistant reacts with an emoji, and you can answer questions with 👍/👎
 - 🤖 **Assist via WhatsApp** (optional): write to your home like to the voice assistant, with a keyword, also in groups
-- 🩺 **Connection monitoring**: sensor, repair issues and a blueprint for a push notification to your phone
+- 🩺 **Connection monitoring**: sensor, repair issues and a push notification to your phone, devices selectable on the app page
 - 🖥️ **Sidebar page**: QR code, status, API key, test message, group IDs, example automations, Assist settings
 - 🔁 **Restarts without a new QR code**, automatic reconnect
 - 🐢 **Send throttle**: at most one message per second (reduces the ban risk), queued instead of lost
@@ -215,11 +215,15 @@ Optional, switched on and off in the sidebar (default: off). Your **preferred vo
 - **Sensor “Status”** (`connected`, `qr`, `connecting`, `disconnected`, `logged_out`, `starting`)
 - **Repair issues** under *Settings → Repairs* if WhatsApp is disconnected for more than 5 minutes
   or the app is unreachable – they disappear by themselves
-- **Blueprint “Flüsterpost: WhatsApp disconnected”**: push notification to your phone (Home Assistant app),
+- **Notification to your phone:** on the Flüsterpost page, under “Notification when WhatsApp is disconnected”, pick
+  the devices with the Home Assistant app. Also works when the Flüsterpost Bridge app is no longer running.
+- **Blueprint “Flüsterpost: WhatsApp disconnected”** as an alternative for custom flows: push notification to your phone (Home Assistant app),
   device picked from a list. The integration creates it automatically under
   *Settings → Automations & scenes → Blueprints* (in German if Home Assistant is set to German, otherwise in English).
 
 The bridge reports status changes immediately; in addition, the integration polls every 60 seconds.
+WhatsApp drops the connection for a few seconds several times a day. To keep this out of the history, the sensors only
+show a disconnection after 60 seconds (“logged out” and “QR code” immediately).
 
 ## Example automations
 

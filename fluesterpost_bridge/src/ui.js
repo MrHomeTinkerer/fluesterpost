@@ -12,6 +12,7 @@ import QRCode from 'qrcode';
 
 import { HttpError, ValidationError } from './errors.js';
 import { languageOf, localize, t } from './i18n.js';
+import { postWebhook, requestWebhook } from './webhook.js';
 
 const say = (req, de, en) => localize({ de, en }, languageOf(req));
 
@@ -34,6 +35,7 @@ export function createUiApp({
   features,
   logger,
   allowedIps = [INGRESS_IP],
+  fetchImpl = fetch,
 }) {
   const app = express();
   app.disable('x-powered-by');
@@ -108,7 +110,7 @@ export function createUiApp({
   app.put('/api/features', (req, res) => {
     const body = req.body || {};
     const changes = {};
-    for (const key of ['assist_enabled', 'assist_keyword', 'assist_groups', 'assist_react']) {
+    for (const key of ['assist_enabled', 'assist_keyword', 'assist_groups', 'assist_react', 'notify_enabled', 'notify_devices', 'notify_delay', 'notify_reconnect']) {
       if (key in body) changes[key] = body[key];
     }
     const values = features.update(changes); // wirft bei ungültigen Werten einen ValidationError
@@ -116,7 +118,30 @@ export function createUiApp({
       { assist: values.assist_enabled, keyword: Boolean(values.assist_keyword), groups: values.assist_groups },
       'Settings changed',
     );
+    // Sofort an die Integration melden. Klappt das nicht, holt sie es sich beim nächsten Abruf (60 s).
+    if (settings.webhookUrl && Object.keys(changes).some((key) => key.startsWith('notify_'))) {
+      postWebhook(
+        settings.webhookUrl,
+        { event: 'notify_settings', data: features.notifySettings() },
+        { logger, retries: 1, fetchImpl },
+      );
+    }
     res.json({ success: true, ...values });
+  });
+
+  // Handys/Tablets mit der Home-Assistant-App: Die Liste kennt nur die Integration
+  app.get('/api/notify-devices', async (req, res) => {
+    const { devices } = await requestWebhook(settings.webhookUrl, { event: 'notify_devices', data: {} }, { fetchImpl });
+    res.json({ devices: Array.isArray(devices) ? devices : [] });
+  });
+
+  app.post('/api/notify-test', async (req, res) => {
+    const { notify_devices: devices } = features.get();
+    if (!devices.length) throw new ValidationError(t('Bitte zuerst ein Gerät auswählen', 'Please select a device first'));
+    const result = await requestWebhook(settings.webhookUrl, { event: 'notify_test', data: { devices } }, { fetchImpl });
+    const failed = Array.isArray(result.failed) ? result.failed : [];
+    logger.info({ sent: result.sent, failed: failed.length }, 'Test push notification requested from the sidebar page');
+    res.json({ success: failed.length === 0, sent: result.sent ?? 0, failed });
   });
 
   app.post('/api/logout', async (req, res) => {

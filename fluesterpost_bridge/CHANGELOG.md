@@ -3,6 +3,29 @@
 Deutsch und Englisch · German and English. App und Integration haben dieselbe Versionsnummer ·
 The app and the integration share one version number.
 
+## 0.8.0 – Benachrichtigung bei Ausfall, ruhiger Verlauf · Outage notification, quieter history
+
+Bitte App **und** Integration aktualisieren, danach Home Assistant neu starten ·
+Please update both the app **and** the integration, then restart Home Assistant.
+
+**Deutsch**
+- **Neu: Benachrichtigung, wenn WhatsApp weg ist.** Auf der Seite der App wählst du die Handys und Tablets mit der
+  Home-Assistant-App aus, die eine Nachricht bekommen. Wartezeit einstellbar, auf Wunsch auch eine Meldung, wenn die
+  Verbindung wieder steht, dazu ein Knopf zum Testen. Verschickt wird sie von der Integration, also auch dann, wenn die App selbst nicht
+  mehr läuft. Wer schon den Blueprint „WhatsApp getrennt“ benutzt, sollte nur eins von beidem einschalten.
+- **Kurze Aussetzer füllen den Verlauf nicht mehr:** WhatsApp trennt die Verbindung mehrmals am Tag für ein paar
+  Sekunden. Die Sensoren zeigen das erst an, wenn die Verbindung länger als 60 Sekunden weg ist. „Abgemeldet“ und
+  „Wartet auf QR-Scan“ erscheinen weiterhin sofort.
+
+**English**
+- **New: notification when WhatsApp is disconnected.** On the app page you pick the phones and tablets with the Home
+  Assistant app that get a notification. Adjustable delay, optionally also a message when the connection is back, and
+  a test button. The integration sends it, so it also works when the app itself is no longer running. If you already use the
+  “WhatsApp disconnected” blueprint, only enable one of the two.
+- **Short dropouts no longer fill the history:** WhatsApp drops the connection for a few seconds several times a day.
+  The sensors only show this once the connection has been down for more than 60 seconds. “Logged out” and “Waiting for
+  QR scan” still appear immediately.
+
 ## 0.7.3
 
 **Deutsch**

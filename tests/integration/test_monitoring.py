@@ -27,7 +27,7 @@ from custom_components.fluesterpost.const import (
     ISSUE_RELINK_REQUIRED,
 )
 
-from .conftest import WEBHOOK_ID
+from .conftest import WEBHOOK_ID, pass_grace_period
 
 BINARY = "binary_sensor.flusterpost_whatsapp_connected"
 STATUS = "sensor.flusterpost_status"
@@ -67,12 +67,15 @@ async def test_status_push_updates_immediately(
 
 
 async def test_binary_sensor_off_when_bridge_down(
-    hass: HomeAssistant, config_entry: MockConfigEntry, mock_client
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_client,
+    freezer: FrozenDateTimeFactory,
 ) -> None:
     await _setup(hass, config_entry)
     mock_client["status"].side_effect = CannotConnect("weg")
     await config_entry.runtime_data.coordinator.async_refresh()
-    await hass.async_block_till_done()
+    await pass_grace_period(hass, freezer)
     # Bewusst „aus“ statt „nicht verfügbar“, damit Automationen einfach bleiben
     assert hass.states.get(BINARY).state == "off"
     assert hass.states.get(STATUS).state == "unavailable"

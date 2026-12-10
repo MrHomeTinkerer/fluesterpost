@@ -9,10 +9,10 @@ import logging
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import issue_registry as ir
-from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.helpers.event import async_call_later, async_track_time_interval
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
@@ -23,11 +23,10 @@ from .const import (
     ISSUE_BRIDGE_UNREACHABLE,
     ISSUE_DELAY,
     ISSUE_RELINK_REQUIRED,
+    OUTAGE_GRACE,
+    RELINK_STATES,
     SCAN_INTERVAL,
 )
-
-# Zustände, in denen WhatsApp neu gekoppelt werden muss
-RELINK_STATES = ("qr", "logged_out")
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -68,6 +67,11 @@ class FluesterpostCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.webhook_url = webhook_url
         self._relink_since: datetime | None = None
         self._unreachable_since: datetime | None = None
+        # Tatsächlicher Beginn der Störung, auch solange sie noch nicht angezeigt wird
+        self.outage_since: datetime | None = None
+        self._grace_timer: CALLBACK_TYPE | None = None
+        self._grace_over = False
+        entry.async_on_unload(self._async_cancel_grace)
 
     @property
     def connected(self) -> bool:
@@ -77,7 +81,56 @@ class FluesterpostCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     @callback
     def async_handle_status_push(self, data: dict[str, Any]) -> None:
         """Statusänderung, die die Bridge per Webhook geschickt hat."""
-        self.async_set_updated_data({**(self.data or {}), **data})
+        self.async_set_updated_data(self._async_smooth({**(self.data or {}), **data}))
+
+    @callback
+    def async_handle_notify_settings(self, settings: dict[str, Any]) -> None:
+        """Einstellungen für die Push-Nachricht, gerade auf der Seite der App geändert."""
+        self.data = {**(self.data or {}), "notify": settings}
+        self.async_update_listeners()
+
+    @callback
+    def _async_smooth(self, data: dict[str, Any]) -> dict[str, Any]:
+        """Kurze Aussetzer ausblenden: bis OUTAGE_GRACE weiter „verbunden“ zeigen.
+
+        Ist eine neue Kopplung nötig (QR-Code, abgemeldet), wird das sofort angezeigt.
+        """
+        if data.get("connected"):
+            self.outage_since = None
+            self._async_cancel_grace()
+            return data
+        if data.get("status") in RELINK_STATES:
+            self.outage_since = self.outage_since or dt_util.utcnow()
+            self._async_cancel_grace()
+            return data
+        if not self._async_hold_outage():
+            return data
+        shown = {key: self.data.get(key) for key in ("connected", "status", "number", "name")}
+        return {**data, **shown}
+
+    @callback
+    def _async_hold_outage(self) -> bool:
+        """Beginn der Störung merken. True, solange sie noch nicht angezeigt werden soll."""
+        self.outage_since = self.outage_since or dt_util.utcnow()
+        if not self.connected or self._grace_over:
+            self._async_cancel_grace()
+            return False
+        if self._grace_timer is None:
+            self._grace_timer = async_call_later(self.hass, OUTAGE_GRACE, self._async_grace_elapsed)
+        return True
+
+    async def _async_grace_elapsed(self, _now: datetime) -> None:
+        """Die Verbindung ist zu lange weg: echten Zustand holen und anzeigen."""
+        self._grace_timer = None
+        self._grace_over = True
+        await self.async_refresh()
+
+    @callback
+    def _async_cancel_grace(self) -> None:
+        if self._grace_timer is not None:
+            self._grace_timer()
+            self._grace_timer = None
+        self._grace_over = False
 
     @callback
     def async_start_issue_tracking(self) -> Callable[[], None]:
@@ -140,6 +193,8 @@ class FluesterpostCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 translation_domain=DOMAIN, translation_key="invalid_auth"
             ) from err
         except FluesterpostError as err:
+            if self._async_hold_outage():
+                return self.data
             raise UpdateFailed(
                 translation_domain=DOMAIN,
                 translation_key="update_failed",
@@ -154,4 +209,4 @@ class FluesterpostCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 _LOGGER.info("Sent the webhook URL to the bridge again")
             except FluesterpostError as err:
                 _LOGGER.warning("Could not set the webhook URL: %s", err)
-        return status
+        return self._async_smooth(status)

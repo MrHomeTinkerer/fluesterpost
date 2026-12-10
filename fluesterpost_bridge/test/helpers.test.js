@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { Features, loadConfig, resolveApiKey, Settings } from '../src/config.js';
 import { QueueFullError } from '../src/errors.js';
 import { SendQueue } from '../src/queue.js';
-import { postWebhook } from '../src/webhook.js';
+import { postWebhook, requestWebhook } from '../src/webhook.js';
 import {
   extractText,
   normalizeEmoji,
@@ -143,17 +143,19 @@ test('postWebhook wiederholt bei 5xx, nicht bei 4xx', async () => {
   assert.deepEqual(body, { event: 'message' });
 });
 
+const NOTIFY = { notify_enabled: false, notify_devices: [], notify_delay: 5, notify_reconnect: false };
+
 test('Features: speichern, nach Neustart erhalten, kaputte Datei → Standard', () => {
   const dir = tmp();
   const f = new Features(dir);
-  assert.deepEqual(f.get(), { assist_enabled: false, assist_keyword: '', assist_groups: false, assist_react: false });
-  f.update({ assist_enabled: true, assist_keyword: 'Haus', assist_groups: false, assist_react: false });
-  assert.deepEqual(new Features(dir).get(), { assist_enabled: true, assist_keyword: 'Haus', assist_groups: false, assist_react: false });
+  assert.deepEqual(f.get(), { assist_enabled: false, assist_keyword: '', assist_groups: false, assist_react: false, ...NOTIFY });
+  f.update({ assist_enabled: true, assist_keyword: 'Haus', assist_groups: false, assist_react: false, ...NOTIFY });
+  assert.deepEqual(new Features(dir).get(), { assist_enabled: true, assist_keyword: 'Haus', assist_groups: false, assist_react: false, ...NOTIFY });
   assert.equal(fs.statSync(path.join(dir, 'features.json')).mode & 0o777, 0o600);
   assert.throws(() => f.update({ assist_enabled: 1 }), /true oder false/);
-  assert.deepEqual(f.get(), { assist_enabled: true, assist_keyword: 'Haus', assist_groups: false, assist_react: false }, 'bei Fehler unverändert');
+  assert.deepEqual(f.get(), { assist_enabled: true, assist_keyword: 'Haus', assist_groups: false, assist_react: false, ...NOTIFY }, 'bei Fehler unverändert');
   fs.writeFileSync(path.join(dir, 'features.json'), '{kaputt');
-  assert.deepEqual(new Features(dir).get(), { assist_enabled: false, assist_keyword: '', assist_groups: false, assist_react: false });
+  assert.deepEqual(new Features(dir).get(), { assist_enabled: false, assist_keyword: '', assist_groups: false, assist_react: false, ...NOTIFY });
 });
 
 test('RecentKeys merkt sich die letzten Nachrichten und vergisst die ältesten', () => {
@@ -176,4 +178,33 @@ test('normalizeEmoji', () => {
   assert.equal(normalizeEmoji('❤️'), '❤️');
   assert.throws(() => normalizeEmoji('das ist kein emoji'), /einzelnes Emoji/);
   assert.throws(() => normalizeEmoji(5), /Text/);
+});
+
+test('Features: Einstellungen aus älteren Versionen bleiben, neue Werte kommen dazu', () => {
+  const dir = tmp();
+  fs.writeFileSync(
+    path.join(dir, 'features.json'),
+    JSON.stringify({ assist_enabled: true, assist_keyword: 'Haus', assist_groups: true, assist_react: true }),
+  );
+  const f = new Features(dir);
+  assert.deepEqual(f.get(), { assist_enabled: true, assist_keyword: 'Haus', assist_groups: true, assist_react: true, ...NOTIFY });
+  f.update({ notify_enabled: true, notify_devices: ['a1', 'a1', 'b2'], notify_delay: 10 });
+  assert.deepEqual(new Features(dir).notifySettings(), {
+    enabled: true, devices: ['a1', 'b2'], delay_minutes: 10, reconnect: false,
+  });
+  for (const bad of [
+    { notify_enabled: 1 }, { notify_reconnect: 'ja' }, { notify_devices: 'a1' }, { notify_devices: ['../x'] },
+    { notify_delay: 0 }, { notify_delay: 1441 }, { notify_delay: '5' },
+  ]) assert.throws(() => f.update(bad), undefined, JSON.stringify(bad));
+});
+
+test('requestWebhook liefert die Antwort oder eine verständliche Meldung', async () => {
+  const answer = (body, status = 200) => async () => new Response(body, { status });
+  assert.deepEqual(await requestWebhook('http://x', {}, { fetchImpl: answer('{"devices":[]}') }), { devices: [] });
+  const code = (url, fetchImpl) => requestWebhook(url, {}, { fetchImpl }).then(() => null, (err) => err.code);
+  assert.equal(await code(null), 'integration_missing');
+  assert.equal(await code('http://x', answer('')), 'integration_outdated');
+  assert.equal(await code('http://x', answer('null')), 'integration_outdated');
+  assert.equal(await code('http://x', answer('', 500)), 'home_assistant_unreachable');
+  assert.equal(await code('http://x', async () => { throw new Error('weg'); }), 'home_assistant_unreachable');
 });

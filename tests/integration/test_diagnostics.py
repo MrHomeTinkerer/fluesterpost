@@ -2,13 +2,14 @@
 
 import json
 
+from freezegun.api import FrozenDateTimeFactory
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.fluesterpost.api import CannotConnect
 from custom_components.fluesterpost.diagnostics import async_get_config_entry_diagnostics
 
-from .conftest import WEBHOOK_ID
+from .conftest import WEBHOOK_ID, pass_grace_period
 
 
 async def _setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:
@@ -47,7 +48,11 @@ async def test_diagnostics_contain_no_private_data(
 
 
 async def test_notify_unavailable_when_whatsapp_or_bridge_down(
-    hass: HomeAssistant, config_entry: MockConfigEntry, mock_client, hass_client_no_auth
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_client,
+    hass_client_no_auth,
+    freezer: FrozenDateTimeFactory,
 ) -> None:
     await _setup(hass, config_entry)
     assert hass.states.get("notify.whatsapp_ich").state != "unavailable"
@@ -72,5 +77,5 @@ async def test_notify_unavailable_when_whatsapp_or_bridge_down(
     # App nicht erreichbar
     mock_client["status"].side_effect = CannotConnect("weg")
     await config_entry.runtime_data.coordinator.async_refresh()
-    await hass.async_block_till_done()
+    await pass_grace_period(hass, freezer)
     assert hass.states.get("notify.whatsapp_familie").state == "unavailable"

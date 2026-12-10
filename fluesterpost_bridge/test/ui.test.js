@@ -12,6 +12,18 @@ import { normalizeNumber } from '../src/whatsapp.js';
 
 const silent = { info() {}, warn() {}, error() {}, debug() {} };
 
+const NOTIFY = { notify_enabled: false, notify_devices: [], notify_delay: 5, notify_reconnect: false };
+
+// Nachbau der Integration: merkt sich Ereignisse und antwortet wie der Webhook in Home Assistant
+const events = [];
+let answers = {};
+const fakeHa = async (url, init) => {
+  const body = JSON.parse(init.body);
+  events.push(body);
+  const answer = answers[body.event];
+  return new Response(answer ? JSON.stringify(answer) : '', { status: 200 });
+};
+
 class FakeWA {
   constructor() {
     this.reset();
@@ -63,6 +75,7 @@ function start(allowedIps) {
     features: new Features(fs.mkdtempSync(path.join(os.tmpdir(), 'fp-features-'))),
     logger: silent,
     allowedIps,
+    fetchImpl: fakeHa,
   });
   return new Promise((resolve) => {
     const s = app.listen(0, '127.0.0.1', () => resolve(`http://127.0.0.1:${s.address().port}`));
@@ -146,6 +159,7 @@ test('/api/features: Assist ist standardmäßig aus und lässt sich schalten', a
     assist_keyword: '',
     assist_groups: false,
     assist_react: false,
+    ...NOTIFY,
   });
   const on = await put('/api/features', { assist_enabled: true, assist_keyword: '  Haus ' });
   assert.equal(on.status, 200);
@@ -155,6 +169,7 @@ test('/api/features: Assist ist standardmäßig aus und lässt sich schalten', a
     assist_keyword: 'Haus',
     assist_groups: false,
     assist_react: false,
+    ...NOTIFY,
   });
   const grp = await (await put('/api/features', { assist_groups: true })).json();
   assert.equal(grp.assist_groups, true);
@@ -217,4 +232,30 @@ test('Status nennt den echten Hostnamen; Hinweis „Integration einrichten“ is
   assert.match(html, /id="setup-banner"/);
   assert.match(html, /href="\/_my_redirect\/config_flow_start\?domain=fluesterpost" target="_top"/);
   assert.match(html, /href="\/marketplace" target="_top"/);
+});
+
+test('Benachrichtigung: Geräte von der Integration, Speichern meldet sofort, Test nur mit Auswahl', async () => {
+  answers = {};
+  // Ältere Integration antwortet ohne Inhalt → verständlicher Hinweis
+  const old = await fetch(`${base}/api/notify-devices`, { headers: { 'X-Language': 'de' } });
+  assert.equal(old.status, 502);
+  assert.match((await old.json()).error, /0\.8\.0/);
+
+  answers = { notify_devices: { devices: [{ id: 'a1', name: 'Handy' }] }, notify_test: { sent: 1, failed: [] } };
+  assert.deepEqual(await (await fetch(`${base}/api/notify-devices`)).json(), { devices: [{ id: 'a1', name: 'Handy' }] });
+  assert.equal((await post('/api/notify-test', {})).status, 400, 'ohne Gerät kein Test');
+
+  events.length = 0;
+  const saved = await (await put('/api/features', { notify_enabled: true, notify_devices: ['a1'], notify_delay: 10 })).json();
+  assert.deepEqual(saved.notify_devices, ['a1']);
+  assert.deepEqual(events, [
+    { event: 'notify_settings', data: { enabled: true, devices: ['a1'], delay_minutes: 10, reconnect: false } },
+  ]);
+  await put('/api/features', { assist_react: false });
+  assert.equal(events.length, 1, 'Assist-Einstellungen lösen keine Meldung aus');
+
+  assert.deepEqual(await (await post('/api/notify-test', {})).json(), { success: true, sent: 1, failed: [] });
+  assert.deepEqual(events.at(-1), { event: 'notify_test', data: { devices: ['a1'] } });
+  answers.notify_test = { sent: 0, failed: ['Handy'] };
+  assert.deepEqual(await (await post('/api/notify-test', {})).json(), { success: false, sent: 0, failed: ['Handy'] });
 });

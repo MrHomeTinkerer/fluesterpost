@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { after, before, beforeEach, test } from 'node:test';
 
-import { Settings } from '../src/config.js';
+import { Features, Settings } from '../src/config.js';
 import { NotConnectedError, NotOnWhatsAppError } from '../src/errors.js';
 import { SendQueue } from '../src/queue.js';
 import { buildMediaContent, createApp, loadMedia } from '../src/routes.js';
@@ -78,6 +78,7 @@ before(async () => {
     apiKey: API_KEY,
     queue: new SendQueue({ intervalMs: 0 }),
     settings,
+    features: new Features(fs.mkdtempSync(path.join(os.tmpdir(), 'fp-routes-f-'))),
     logger: silent,
     fetchImpl: fakeFetch,
   });
@@ -108,6 +109,7 @@ test('GET /status', async () => {
   assert.equal(data.connected, true);
   assert.equal(data.number, '491700000000');
   assert.equal(data.webhook_configured, false);
+  assert.deepEqual(data.notify, { enabled: false, devices: [], delay_minutes: 5, reconnect: false });
 });
 
 test('GET /qr: verbunden → 409, kein QR → 404, sonst PNG (auch per ?api_key)', async () => {
