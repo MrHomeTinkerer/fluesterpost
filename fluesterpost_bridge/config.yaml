@@ -1,5 +1,5 @@
 name: "Flüsterpost Bridge"
-version: "0.8.0"
+version: "0.8.1"
 slug: fluesterpost_bridge
 description: "WhatsApp für Home Assistant, selbst gehostet · Self-hosted WhatsApp for Home Assistant"
 url: "https://github.com/MrHomeTinkerer/fluesterpost"

@@ -66,7 +66,8 @@ und der Einrichtungsdialog der Integration meldet, ob die App nicht installiert 
 
 ## Voraussetzungen
 
-- **Home Assistant OS** oder **Supervised** (für die App), getestet mit **Home Assistant 2026.12**
+- **Home Assistant OS** oder **Supervised** (für die App), mindestens **Home Assistant 2026.12.2**
+  (enthält die Korrektur für Sicherheitslücken in der JSON-Bibliothek `orjson`, siehe [Changelog](fluesterpost_bridge/CHANGELOG.md))
 - Architektur **amd64** oder **aarch64** (z. B. Raspberry Pi 4/5, Intel/AMD-PCs, VMs)
 - Ein Handy mit WhatsApp für die Nummer, die Flüsterpost verwenden soll (am besten eine Zweitnummer).
   Das Handy muss gelegentlich online sein: WhatsApp meldet verknüpfte Geräte ab, wenn das Handy etwa

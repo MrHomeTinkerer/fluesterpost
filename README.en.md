@@ -67,7 +67,8 @@ and the integration's setup dialog tells you whether the app is not installed or
 
 ## Requirements
 
-- **Home Assistant OS** or **Supervised** (for the app), tested with **Home Assistant 2026.12**
+- **Home Assistant OS** or **Supervised** (for the app), at least **Home Assistant 2026.12.2**
+  (contains the fix for security vulnerabilities in the JSON library `orjson`, see the [changelog](fluesterpost_bridge/CHANGELOG.md))
 - Architecture **amd64** or **aarch64** (e.g. Raspberry Pi 4/5, Intel/AMD PCs, VMs)
 - A phone with WhatsApp for the number Flüsterpost should use (preferably a secondary number).
   The phone must be online occasionally: WhatsApp unlinks devices when the phone has been offline for

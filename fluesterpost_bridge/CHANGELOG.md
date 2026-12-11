@@ -3,6 +3,31 @@
 Deutsch und Englisch · German and English. App und Integration haben dieselbe Versionsnummer ·
 The app and the integration share one version number.
 
+## 0.8.1 – Mindestversion Home Assistant 2026.12.2 (Sicherheit) · Minimum version Home Assistant 2026.12.2 (security)
+
+Bitte zuerst **Home Assistant auf 2026.12.2 oder neuer** aktualisieren ·
+Please update **Home Assistant to 2026.12.2 or newer** first.
+
+**Deutsch**
+- **Flüsterpost setzt jetzt Home Assistant 2026.12.2 voraus.**
+- **Warum?** In `orjson`, der Bibliothek, mit der Home Assistant JSON liest und schreibt, wurden kritische
+  Sicherheitslücken bekannt. Home Assistant 2026.12.2 verwendet stattdessen `meteorjson`, eine korrigierte Variante von
+  Trail of Bits ([Änderung #197772](https://github.com/home-assistant/core/pull/197772)).
+- **Was hat Flüsterpost damit zu tun?** Flüsterpost bindet `orjson` nicht selbst ein, und die App (Node.js) ist nicht
+  betroffen. Die Integration nutzt aber die JSON-Funktionen von Home Assistant, und darüber laufen auch Texte aus
+  WhatsApp-Nachrichten, also Inhalte von anderen. Deshalb soll Flüsterpost nur mit der korrigierten Version laufen.
+- Am Funktionsumfang ändert sich nichts.
+
+**English**
+- **Flüsterpost now requires Home Assistant 2026.12.2.**
+- **Why?** Critical security vulnerabilities were disclosed in `orjson`, the library Home Assistant used to read and
+  write JSON. Home Assistant 2026.12.2 uses `meteorjson` instead, a fixed fork by Trail of Bits
+  ([change #197772](https://github.com/home-assistant/core/pull/197772)).
+- **How does this concern Flüsterpost?** Flüsterpost does not include `orjson` itself, and the app (Node.js) is not
+  affected. However, the integration uses Home Assistant's JSON functions, and these also process text from WhatsApp
+  messages, i.e. content from other people. That is why Flüsterpost should only run with the fixed version.
+- No changes to the features.
+
 ## 0.8.0 – Benachrichtigung bei Ausfall, ruhiger Verlauf · Outage notification, quieter history
 
 Bitte App **und** Integration aktualisieren, danach Home Assistant neu starten ·
